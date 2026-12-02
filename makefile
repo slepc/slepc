@@ -303,7 +303,6 @@ check_usermakefile:
 .PHONY: alletags
 alletags:
 	-@${PYTHON} lib/slepc/bin/maint/generateetags.py
-	-@find config -type f -name "*.py" |grep -v SCCS | xargs etags -o TAGS_PYTHON
 
 # ******** Rules for building documentation ************************************************************
 
