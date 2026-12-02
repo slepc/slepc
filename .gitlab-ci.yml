@@ -409,11 +409,17 @@ gnu-lint:
     - date
 
 .mswin_test:
+  variables:
+    GIT_CONFIG_COUNT: "2"
+    GIT_CONFIG_KEY_0: "core.autocrlf"
+    GIT_CONFIG_VALUE_0: "false"
+    GIT_CONFIG_KEY_1: "safe.directory"
+    GIT_CONFIG_VALUE_1: "*"
   before_script:
     - date
     - hostname
-    - uname -a
-    - nproc
+    - Get-ComputerInfo -Property OsName, OsVersion
+    - echo $env:NUMBER_OF_PROCESSORS
   after_script:
     - date
 
