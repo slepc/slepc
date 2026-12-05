@@ -9,7 +9,7 @@
 !
 !  Basic include file for Fortran use of the SLEPc package
 !
-#if !defined(SLEPCSYSDEF_H)
+#ifndef SLEPCSYSDEF_H
 #define SLEPCSYSDEF_H
 
 #include "petsc/finclude/petscmat.h"
