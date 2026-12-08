@@ -30,6 +30,7 @@ __all__ = [
     'EPSArbitraryFunction',
     'EPSEigenvalueComparison',
     'EPSMonitorFunction',
+    'EPSCreateOperatorsFunction',
     'PEPStoppingFunction',
     'PEPEigenvalueComparison',
     'PEPMonitorFunction',
@@ -93,6 +94,9 @@ EPSMonitorFunction = Callable[
     [EPS, int, int, ArrayScalar, ArrayScalar, ArrayReal, int], None
 ]
 """`EPS` monitor callback."""
+
+EPSCreateOperatorsFunction = Callable[[EPS], tuple[Mat, Mat | None]]
+"""`EPS` operator creation callback."""
 
 # --- PEP ---
 
