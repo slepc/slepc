@@ -164,6 +164,7 @@ PetscErrorCode EPSView(EPS eps,PetscViewer viewer)
     PetscCall(PetscViewerASCIIPrintf(viewer,"  maximum dimension of projected problem (mpd): %" PetscInt_FMT "\n",eps->mpd));
     PetscCall(PetscViewerASCIIPrintf(viewer,"  maximum number of iterations: %" PetscInt_FMT "\n",eps->max_it));
     PetscCall(PetscViewerASCIIPrintf(viewer,"  tolerance: %g\n",(double)eps->tol));
+    if (eps->gridsequence) PetscCall(PetscViewerASCIIPrintf(viewer,"  number of grid sequence refinements: %" PetscInt_FMT "\n",eps->gridsequence));
     PetscCall(PetscViewerASCIIPrintf(viewer,"  convergence test: "));
     PetscCall(PetscViewerASCIIUseTabs(viewer,PETSC_FALSE));
     switch (eps->conv) {

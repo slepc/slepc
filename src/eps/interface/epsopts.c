@@ -219,6 +219,8 @@ PetscErrorCode EPSSetFromOptions(EPS eps)
     if (flg) PetscCall(EPSSetPurify(eps,bval));
     PetscCall(PetscOptionsBool("-eps_two_sided","Use two-sided variant (to compute left eigenvectors)","EPSSetTwoSided",eps->twosided,&bval,&flg));
     if (flg) PetscCall(EPSSetTwoSided(eps,bval));
+    PetscCall(PetscOptionsInt("-eps_grid_sequence","Number of grid refinements","EPSSetGridSequence",eps->gridsequence,&i,&flg));
+    if (flg) PetscCall(EPSSetGridSequence(eps,i));
 
     /* -----------------------------------------------------------------------*/
     /*
@@ -1490,6 +1492,70 @@ PetscErrorCode EPSGetPurify(EPS eps,PetscBool *purify)
   PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
   PetscAssertPointer(purify,2);
   *purify = eps->purify;
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/*@
+   EPSSetGridSequence - Sets the number of grid refinements used to solve the
+   eigenproblem on successively finer grids.
+
+   Logically Collective
+
+   Input Parameters:
++  eps   - the linear eigensolver context
+-  steps - the number of refinements, 0 disables grid sequencing
+
+   Options Database Key:
+.  -eps_grid_sequence steps - the number of refinements
+
+   Notes:
+   With grid sequencing, `EPSSolve()` first solves the eigenproblem on the `DM` set with
+   `EPSSetDM()`. Then it refines the `DM` with `DMRefine()`, creates the matrices on the
+   finer `DM` with the function set by `EPSSetCreateOperators()`, and solves again. The
+   converged eigenvectors are interpolated with `DMCreateInterpolation()` and used as the
+   initial space (see `EPSSetInitialSpace()`) on the finer grid. The first vector of this
+   space is the sum of all the interpolated eigenvectors, because some solvers such as
+   `EPSKRYLOVSCHUR` use only the first initial vector.
+
+   If `DMRefine()` does not refine the `DM`, then grid sequencing stops and the solution
+   stays on the current grid. `EPSGetDM()` returns the `DM` of the final grid.
+
+   Level: intermediate
+
+.seealso: [](ch:eps), `EPSGetGridSequence()`, `EPSSetDM()`, `EPSSetCreateOperators()`, `EPSSolve()`
+@*/
+PetscErrorCode EPSSetGridSequence(EPS eps,PetscInt steps)
+{
+  PetscFunctionBegin;
+  PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
+  PetscValidLogicalCollectiveInt(eps,steps,2);
+  PetscCheck(steps>=0,PetscObjectComm((PetscObject)eps),PETSC_ERR_ARG_OUTOFRANGE,"Number of grid refinements cannot be negative");
+  eps->gridsequence = steps;
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/*@
+   EPSGetGridSequence - Gets the number of grid refinements used to solve the
+   eigenproblem on successively finer grids.
+
+   Not Collective
+
+   Input Parameter:
+.  eps - the linear eigensolver context
+
+   Output Parameter:
+.  steps - the number of refinements
+
+   Level: intermediate
+
+.seealso: [](ch:eps), `EPSSetGridSequence()`
+@*/
+PetscErrorCode EPSGetGridSequence(EPS eps,PetscInt *steps)
+{
+  PetscFunctionBegin;
+  PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
+  PetscAssertPointer(steps,2);
+  *steps = eps->gridsequence;
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 

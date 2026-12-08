@@ -12,6 +12,7 @@
 */
 
 #include <slepc/private/epsimpl.h>      /*I "slepceps.h" I*/
+#include <petscdm.h>
 
 /* Logging support */
 PetscClassId      EPS_CLASSID = 0;
@@ -78,6 +79,7 @@ PetscErrorCode EPSCreate(MPI_Comm comm,EPS *outeps)
   eps->trackall        = PETSC_FALSE;
   eps->purify          = PETSC_TRUE;
   eps->twosided        = PETSC_FALSE;
+  eps->gridsequence    = 0;
 
   eps->converged       = EPSConvergedRelative;
   eps->convergeduser   = NULL;
@@ -90,9 +92,12 @@ PetscErrorCode EPSCreate(MPI_Comm comm,EPS *outeps)
   eps->convergedctx    = NULL;
   eps->stoppingctx     = NULL;
   eps->arbitraryctx    = NULL;
+  eps->createoperators = NULL;
+  eps->createoperatorsctx = NULL;
   eps->numbermonitors  = 0;
 
   eps->st              = NULL;
+  eps->dm              = NULL;
   eps->ds              = NULL;
   eps->V               = NULL;
   eps->W               = NULL;
@@ -351,6 +356,7 @@ PetscErrorCode EPSDestroy(EPS *eps)
   if ((*eps)->eigr) PetscCall(PetscFree4((*eps)->eigr,(*eps)->eigi,(*eps)->errest,(*eps)->perm));
   if ((*eps)->rr) PetscCall(PetscFree2((*eps)->rr,(*eps)->ri));
   PetscCall(STDestroy(&(*eps)->st));
+  PetscCall(DMDestroy(&(*eps)->dm));
   PetscCall(RGDestroy(&(*eps)->rg));
   PetscCall(DSDestroy(&(*eps)->ds));
   PetscCall(PetscFree((*eps)->sc));
@@ -561,6 +567,128 @@ PetscErrorCode EPSGetST(EPS eps,ST *st)
     PetscCall(PetscObjectSetOptions((PetscObject)eps->st,((PetscObject)eps)->options));
   }
   *st = eps->st;
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/*@
+   EPSSetDM - Sets the `DM` that describes the discretization of the eigenproblem.
+
+   Logically Collective
+
+   Input Parameters:
++  eps - the linear eigensolver context
+-  dm  - the `DM`, cannot be `NULL`
+
+   Notes:
+   The `DM` is also passed to the `KSP` of the spectral transformation, so that preconditioners
+   such as `PCFIELDSPLIT` and `PCMG` can use it. The `KSP` does not use the `DM` to compute
+   its operators, these are still provided by the `ST`. If a new `KSP` is set with `STSetKSP()`
+   after this call, then the `DM` is not passed to it.
+
+   Grid sequencing (see `EPSSetGridSequence()`) refines this `DM` with `DMRefine()`.
+
+   Level: intermediate
+
+.seealso: [](ch:eps), `EPSGetDM()`, `EPSSetCreateOperators()`, `EPSSetGridSequence()`, `KSPSetDM()`, `KSPSetDMActive()`
+@*/
+PetscErrorCode EPSSetDM(EPS eps,DM dm)
+{
+  KSP ksp;
+
+  PetscFunctionBegin;
+  PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
+  PetscValidHeaderSpecific(dm,DM_CLASSID,2);
+  PetscCall(PetscObjectReference((PetscObject)dm));
+  PetscCall(DMDestroy(&eps->dm));
+  eps->dm = dm;
+  if (!eps->st) PetscCall(EPSGetST(eps,&eps->st));
+  PetscCall(STGetKSP(eps->st,&ksp));
+  PetscCall(KSPSetDM(ksp,dm));
+  PetscCall(KSPSetDMActive(ksp,KSP_DMACTIVE_ALL,PETSC_FALSE));
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/*@
+   EPSGetDM - Gets the `DM` that describes the discretization of the eigenproblem.
+
+   Not Collective
+
+   Input Parameter:
+.  eps - the linear eigensolver context
+
+   Output Parameter:
+.  dm - the `DM`, or `NULL` if none has been set
+
+   Note:
+   After a solve with grid sequencing, this is the finest `DM`.
+
+   Level: intermediate
+
+.seealso: [](ch:eps), `EPSSetDM()`, `EPSSetGridSequence()`
+@*/
+PetscErrorCode EPSGetDM(EPS eps,DM *dm)
+{
+  PetscFunctionBegin;
+  PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
+  PetscAssertPointer(dm,2);
+  *dm = eps->dm;
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/*@
+   EPSSetCreateOperators - Sets a function that creates the matrices of the
+   eigenproblem for the current `DM`.
+
+   Logically Collective
+
+   Input Parameters:
++  eps  - the linear eigensolver context
+.  func - the operator creation function, see `EPSCreateOperatorsFn` for its calling sequence
+-  ctx  - optional context for `func`, or `NULL`
+
+   Notes:
+   `EPSSolve()` calls `func` if no matrices have been set with `EPSSetOperators()`, and
+   on each new grid during grid sequencing (see `EPSSetGridSequence()`).
+
+   Data that depends on the grid should be accessed through `EPSGetDM()`, for instance
+   with `DMGetApplicationContext()`, because `ctx` is the same on all grids.
+
+   Level: advanced
+
+.seealso: [](ch:eps), `EPSCreateOperatorsFn`, `EPSGetCreateOperators()`, `EPSSetDM()`, `EPSSetGridSequence()`, `EPSSetOperators()`
+@*/
+PetscErrorCode EPSSetCreateOperators(EPS eps,EPSCreateOperatorsFn *func,PetscCtx ctx)
+{
+  PetscFunctionBegin;
+  PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
+  eps->createoperators    = func;
+  eps->createoperatorsctx = ctx;
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/*@C
+   EPSGetCreateOperators - Gets the function that creates the matrices of the
+   eigenproblem, as set by `EPSSetCreateOperators()`.
+
+   Not Collective
+
+   Input Parameter:
+.  eps - the linear eigensolver context
+
+   Output Parameters:
++  func - the operator creation function, or `NULL`
+-  ctx  - the context of `func`, or `NULL`
+
+   Level: advanced
+
+.seealso: [](ch:eps), `EPSCreateOperatorsFn`, `EPSSetCreateOperators()`
+@*/
+PetscErrorCode EPSGetCreateOperators(EPS eps,EPSCreateOperatorsFn **func,PetscCtxRt ctx)
+{
+  PetscFunctionBegin;
+  PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
+  if (func) *func = eps->createoperators;
+  if (ctx) *(void**)ctx = eps->createoperatorsctx;
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 

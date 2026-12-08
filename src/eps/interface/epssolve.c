@@ -13,6 +13,7 @@
 
 #include <slepc/private/epsimpl.h>   /*I "slepceps.h" I*/
 #include <slepc/private/bvimpl.h>
+#include <petscdm.h>
 #include <petscdraw.h>
 
 PetscErrorCode EPSComputeVectors(EPS eps)
@@ -86,46 +87,7 @@ static PetscErrorCode EPSComputeValues(EPS eps)
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
-/*@
-   EPSSolve - Solves the eigensystem.
-
-   Collective
-
-   Input Parameter:
-.  eps - the linear eigensolver context
-
-   Options Database Keys:
-+  -eps_view             - print information about the solver once the solve is complete
-.  -eps_view_pre         - print information about the solver before the solve starts
-.  -eps_view_mat0        - view the first matrix ($A$)
-.  -eps_view_mat1        - view the second matrix ($B$)
-.  -eps_view_vectors     - view the computed eigenvectors
-.  -eps_view_values      - view the computed eigenvalues
-.  -eps_converged_reason - print reason for convergence/divergence, and number of iterations
-.  -eps_error_absolute   - print absolute errors of each eigenpair
-.  -eps_error_relative   - print relative errors of each eigenpair
--  -eps_error_backward   - print backward errors of each eigenpair
-
-   Notes:
-   The problem matrices are specified with `EPSSetOperators()`.
-
-   `EPSSolve()` will return without generating an error regardless of whether
-   all requested solutions were computed or not. Call `EPSGetConverged()` to get the
-   actual number of computed solutions, and `EPSGetConvergedReason()` to determine if
-   the solver converged or failed and why.
-
-   All the command-line options listed above admit an optional argument specifying
-   the viewer type and options. For instance, use `-eps_view_mat0 binary:amatrix.bin`
-   to save the $A$ matrix to a binary file, `-eps_view_values draw` to draw the computed
-   eigenvalues graphically, or `-eps_error_relative :myerr.m:ascii_matlab` to save
-   the errors in a file that can be executed in Matlab.
-   See `PetscObjectViewFromOptions()` for more details.
-
-   Level: beginner
-
-.seealso: [](ch:eps), `EPSCreate()`, `EPSSetUp()`, `EPSDestroy()`, `EPSSetOperators()`, `EPSGetConverged()`, `EPSGetConvergedReason()`
-@*/
-PetscErrorCode EPSSolve(EPS eps)
+static PetscErrorCode EPSSolve_Private(EPS eps)
 {
   PetscInt       i;
   PetscBool      hasname;
@@ -133,8 +95,6 @@ PetscErrorCode EPSSolve(EPS eps)
   Mat            A,B;
 
   PetscFunctionBegin;
-  PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
-  if (eps->state>=EPS_STATE_SOLVED) PetscFunctionReturn(PETSC_SUCCESS);
   PetscCall(PetscLogEventBegin(EPS_Solve,eps,0,0,0));
 
   /* Call setup */
@@ -225,6 +185,157 @@ PetscErrorCode EPSSolve(EPS eps)
     eps->nds = 0;
   }
   eps->nini = 0;
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* Sets the operators created by the user callback for the current DM */
+static PetscErrorCode EPSCreateOperators_Private(EPS eps)
+{
+  Mat A=NULL,B=NULL;
+
+  PetscFunctionBegin;
+  PetscCallBack("EPS callback create operators",(*eps->createoperators)(eps,&A,&B,eps->createoperatorsctx));
+  PetscCall(EPSSetOperators(eps,A,B));
+  PetscCall(MatDestroy(&A));
+  PetscCall(MatDestroy(&B));
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* Refines the DM and interpolates the converged eigenvectors, fine is NULL if the DM was not refined */
+static PetscErrorCode EPSRefine_Private(EPS eps,DM *fine,PetscInt *nv,Vec **V)
+{
+  Mat         interp;
+  Vec         vr,vi=NULL;
+  PetscInt    i,nconv;
+  PetscScalar kr,ki;
+
+  PetscFunctionBegin;
+  *nv = 0;
+  *V  = NULL;
+  PetscCall(DMRefine(eps->dm,PetscObjectComm((PetscObject)eps),fine));
+  if (!*fine) PetscFunctionReturn(PETSC_SUCCESS);
+  PetscCall(DMGetCoordinatesLocalSetUp(*fine));
+  PetscCall(DMCreateInterpolation(eps->dm,*fine,&interp,NULL));
+  PetscCall(EPSGetConverged(eps,&nconv));
+  PetscCall(PetscMalloc1(nconv,V));
+  PetscCall(DMCreateGlobalVector(eps->dm,&vr));
+#if !PetscDefined(USE_COMPLEX)
+  PetscCall(VecDuplicate(vr,&vi));
+#endif
+  for (i=0;i<nconv;i++) {
+    PetscCall(EPSGetEigenpair(eps,i,&kr,&ki,vr,vi));
+    PetscCall(DMCreateGlobalVector(*fine,&(*V)[*nv]));
+    PetscCall(MatInterpolate(interp,vr,(*V)[(*nv)++]));
+#if !PetscDefined(USE_COMPLEX)
+    if (ki!=0.0) { /* the next eigenpair is the conjugate, so its vectors span the same space */
+      PetscCall(DMCreateGlobalVector(*fine,&(*V)[*nv]));
+      PetscCall(MatInterpolate(interp,vi,(*V)[(*nv)++]));
+      i++;
+    }
+#endif
+  }
+  /* Solvers such as EPSKRYLOVSCHUR use only the first initial vector, so it combines all the others */
+  for (i=1;i<*nv;i++) PetscCall(VecAXPY((*V)[0],1.0,(*V)[i]));
+  PetscCall(DMInterpolate(eps->dm,interp,*fine));
+  PetscCall(VecDestroy(&vr));
+#if !PetscDefined(USE_COMPLEX)
+  PetscCall(VecDestroy(&vi));
+#endif
+  PetscCall(MatDestroy(&interp));
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/*@
+   EPSSolve - Solves the eigensystem.
+
+   Collective
+
+   Input Parameter:
+.  eps - the linear eigensolver context
+
+   Options Database Keys:
++  -eps_view             - print information about the solver once the solve is complete
+.  -eps_view_pre         - print information about the solver before the solve starts
+.  -eps_view_mat0        - view the first matrix ($A$)
+.  -eps_view_mat1        - view the second matrix ($B$)
+.  -eps_view_vectors     - view the computed eigenvectors
+.  -eps_view_values      - view the computed eigenvalues
+.  -eps_converged_reason - print reason for convergence/divergence, and number of iterations
+.  -eps_error_absolute   - print absolute errors of each eigenpair
+.  -eps_error_relative   - print relative errors of each eigenpair
+-  -eps_error_backward   - print backward errors of each eigenpair
+
+   Notes:
+   The problem matrices are specified with `EPSSetOperators()`, or created with the
+   function set by `EPSSetCreateOperators()`.
+
+   With grid sequencing (see `EPSSetGridSequence()`), the eigenproblem is solved on
+   successively finer grids, and the eigenvectors of each grid are the initial space
+   of the next one.
+
+   `EPSSolve()` will return without generating an error regardless of whether
+   all requested solutions were computed or not. Call `EPSGetConverged()` to get the
+   actual number of computed solutions, and `EPSGetConvergedReason()` to determine if
+   the solver converged or failed and why.
+
+   All the command-line options listed above admit an optional argument specifying
+   the viewer type and options. For instance, use `-eps_view_mat0 binary:amatrix.bin`
+   to save the $A$ matrix to a binary file, `-eps_view_values draw` to draw the computed
+   eigenvalues graphically, or `-eps_error_relative :myerr.m:ascii_matlab` to save
+   the errors in a file that can be executed in Matlab.
+   See `PetscObjectViewFromOptions()` for more details.
+
+   Level: beginner
+
+.seealso: [](ch:eps), `EPSCreate()`, `EPSSetUp()`, `EPSDestroy()`, `EPSSetOperators()`, `EPSGetConverged()`, `EPSGetConvergedReason()`, `EPSSetGridSequence()`
+@*/
+PetscErrorCode EPSSolve(EPS eps)
+{
+  DM       fine;
+  ST       st;
+  Vec      *V;
+  MPI_Comm comm;
+  PetscInt grid,level,nmat,nv,nev,ncv,mpd,max_it;
+
+  PetscFunctionBegin;
+  PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
+  if (eps->state>=EPS_STATE_SOLVED) PetscFunctionReturn(PETSC_SUCCESS);
+  comm = PetscObjectComm((PetscObject)eps);
+  PetscCheck(!eps->gridsequence || (eps->dm && eps->createoperators),comm,PETSC_ERR_ORDER,"Grid sequencing requires EPSSetDM() and EPSSetCreateOperators()");
+  if (eps->createoperators) {
+    PetscCall(EPSGetST(eps,&st));
+    PetscCall(STGetNumMatrices(st,&nmat));
+    if (!nmat) PetscCall(EPSCreateOperators_Private(eps));
+  }
+  /* EPSSetUp() adapts these to the problem size, so restore them on each grid */
+  nev    = eps->nev;
+  ncv    = eps->ncv;
+  mpd    = eps->mpd;
+  max_it = eps->max_it;
+
+  for (grid=0;grid<eps->gridsequence;grid++) PetscCall(PetscViewerASCIIPushTab(PETSC_VIEWER_STDOUT_(comm)));
+  for (grid=0;;grid++) {
+    PetscCall(EPSSolve_Private(eps));
+    if (eps->reason<0 || grid==eps->gridsequence) break;
+    PetscCall(EPSRefine_Private(eps,&fine,&nv,&V));
+    if (!fine) {
+      PetscCall(PetscInfo(eps,"DMRefine() did not refine the DM, grid sequencing stops after %" PetscInt_FMT " refinements\n",grid));
+      break;
+    }
+    PetscCall(EPSReset(eps));
+    PetscCall(EPSSetDM(eps,fine));
+    PetscCall(DMDestroy(&fine));
+    eps->nev    = nev;
+    eps->ncv    = ncv;
+    eps->mpd    = mpd;
+    eps->max_it = max_it;
+    if (eps->setfromoptionscalled) PetscCall(EPSSetFromOptions(eps));
+    PetscCall(EPSCreateOperators_Private(eps));
+    PetscCall(EPSSetInitialSpace(eps,nv,V));
+    PetscCall(VecDestroyVecs(nv,&V));
+    PetscCall(PetscViewerASCIIPopTab(PETSC_VIEWER_STDOUT_(comm)));
+  }
+  for (level=grid;level<eps->gridsequence;level++) PetscCall(PetscViewerASCIIPopTab(PETSC_VIEWER_STDOUT_(comm)));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 

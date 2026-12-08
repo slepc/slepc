@@ -856,6 +856,33 @@ SLEPC_EXTERN PetscErrorCode EPSSetEigenvalueComparison(EPS,SlepcEigenvalueCompar
 SLEPC_EXTERN PetscErrorCode EPSSetArbitrarySelection(EPS,SlepcArbitrarySelectionFn*,PetscCtx);
 SLEPC_EXTERN PetscErrorCode EPSSetArbitrarySelectionContextDestroy(EPS,PetscCtxDestroyFn*);
 
+/*S
+   EPSCreateOperatorsFn - A prototype of an `EPS` operator creation function that
+   would be passed to `EPSSetCreateOperators()`.
+
+   Calling Sequence:
++  eps - the linear eigensolver context
+.  A   - [output] the created matrix associated with the eigensystem
+.  B   - [output] the created second matrix of a generalized eigenproblem, or `NULL` for a standard eigenproblem
+-  ctx - optional context, as set by `EPSSetCreateOperators()`
+
+   Note:
+   The function creates the matrices for the `DM` returned by `EPSGetDM()`. The caller
+   owns the returned matrices, similar to `DMCreateMatrix()`.
+
+   Level: advanced
+
+.seealso: [](ch:eps), `EPSSetCreateOperators()`, `EPSGetCreateOperators()`, `EPSSetDM()`, `EPSSetOperators()`
+S*/
+PETSC_EXTERN_TYPEDEF typedef PetscErrorCode EPSCreateOperatorsFn(EPS eps,Mat *A,Mat *B,PetscCtx ctx);
+
+SLEPC_EXTERN PetscErrorCode EPSSetDM(EPS,DM);
+SLEPC_EXTERN PetscErrorCode EPSGetDM(EPS,DM*);
+SLEPC_EXTERN PetscErrorCode EPSSetCreateOperators(EPS,EPSCreateOperatorsFn*,PetscCtx);
+SLEPC_EXTERN PetscErrorCode EPSGetCreateOperators(EPS,EPSCreateOperatorsFn**,PetscCtxRt);
+SLEPC_EXTERN PetscErrorCode EPSSetGridSequence(EPS,PetscInt);
+SLEPC_EXTERN PetscErrorCode EPSGetGridSequence(EPS,PetscInt*);
+
 /* --------- options specific to particular eigensolvers -------- */
 
 /*E
