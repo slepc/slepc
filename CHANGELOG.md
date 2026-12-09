@@ -7,6 +7,10 @@
 - `MFN`: new solver `MFNCRAM` that implements the Chebyshev Rational Approximation
   Method for the matrix exponential, intended for matrices whose spectrum lies on
   or near the negative real axis. Currently requires complex scalars.
+- `EPS`: grid sequencing, see `EPSSetGridSequence()`. The eigenproblem is solved on a
+  `DM` set with `EPSSetDM()`, then on refined grids with matrices created by the
+  function set with `EPSSetCreateOperators()`. The interpolated eigenvectors are the
+  initial space on each finer grid.
 
 ### Deprecated
 

@@ -94,6 +94,10 @@ cdef extern from * nogil:
                                                         PetscInt,
                                                         SlepcEPSConvergedReason*,
                                                         void*) except PETSC_ERR_PYTHON
+    ctypedef PetscErrorCode (*SlepcEPSCreateOperatorsFunction)(SlepcEPS,
+                                                               PetscMat*,
+                                                               PetscMat*,
+                                                               void*) except PETSC_ERR_PYTHON
     ctypedef PetscErrorCode (*SlepcEPSMonitorFunction)(SlepcEPS,
                                                        PetscInt,
                                                        PetscInt,
@@ -196,6 +200,12 @@ cdef extern from * nogil:
     PetscErrorCode EPSStoppingBasic(SlepcEPS, PetscInt, PetscInt, PetscInt, PetscInt, SlepcEPSConvergedReason*, void*) except PETSC_ERR_PYTHON
 
     PetscErrorCode EPSSetArbitrarySelection(SlepcEPS, SlepcEPSArbitraryFunction, void*)
+
+    PetscErrorCode EPSSetDM(SlepcEPS, PetscDM)
+    PetscErrorCode EPSGetDM(SlepcEPS, PetscDM*)
+    PetscErrorCode EPSSetCreateOperators(SlepcEPS, SlepcEPSCreateOperatorsFunction, void*)
+    PetscErrorCode EPSSetGridSequence(SlepcEPS, PetscInt)
+    PetscErrorCode EPSGetGridSequence(SlepcEPS, PetscInt*)
     PetscErrorCode EPSSetEigenvalueComparison(SlepcEPS, SlepcEPSComparisonFunction, void*)
 
     PetscErrorCode EPSGetErrorEstimate(SlepcEPS, PetscInt, PetscReal*)
@@ -355,6 +365,27 @@ cdef PetscErrorCode EPS_Stopping(
     elif reason is False: r[0] = EPS_CONVERGED_ITERATING
     elif reason is True:  r[0] = EPS_CONVERGED_USER
     else:                 r[0] = reason
+    return PETSC_SUCCESS
+
+# -----------------------------------------------------------------------------
+
+cdef PetscErrorCode EPS_CreateOperators(
+    SlepcEPS  eps,
+    PetscMat  *A,
+    PetscMat  *B,
+    void      *ctx,
+    ) except PETSC_ERR_PYTHON with gil:
+    cdef EPS Eps = ref_EPS(eps)
+    cdef Mat Amat
+    cdef Mat Bmat
+    (createoperators, args, kargs) = Eps.get_attr('__createoperators__')
+    Amat, Bmat = createoperators(Eps, *args, **kargs)
+    CHKERR(PetscINCREF(Amat.obj))
+    A[0] = Amat.mat
+    B[0] = NULL
+    if Bmat is not None:
+        CHKERR(PetscINCREF(Bmat.obj))
+        B[0] = Bmat.mat
     return PETSC_SUCCESS
 
 # -----------------------------------------------------------------------------

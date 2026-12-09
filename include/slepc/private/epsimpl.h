@@ -101,6 +101,7 @@ struct _p_EPS {
   PetscBool      trackall;         /* whether all the residuals must be computed */
   PetscBool      purify;           /* whether eigenvectors need to be purified */
   PetscBool      twosided;         /* whether to compute left eigenvectors (two-sided solver) */
+  PetscInt       gridsequence;     /* number of grid sequence refinements */
 
   /*-------------- User-provided functions and contexts -----------------*/
   EPSConvergenceTestFn      *converged;
@@ -110,10 +111,12 @@ struct _p_EPS {
   EPSStoppingTestFn         *stoppinguser;
   PetscCtxDestroyFn         *stoppingdestroy;
   SlepcArbitrarySelectionFn *arbitrary;
+  EPSCreateOperatorsFn      *createoperators;
   PetscCtxDestroyFn         *arbitrarydestroy;
   void                      *convergedctx;
   void                      *stoppingctx;
   void                      *arbitraryctx;
+  void                      *createoperatorsctx;
   EPSMonitorFn              *monitor[MAXEPSMONITORS];
   PetscCtxDestroyFn         *monitordestroy[MAXEPSMONITORS];
   void                      *monitorcontext[MAXEPSMONITORS];
@@ -121,6 +124,7 @@ struct _p_EPS {
 
   /*----------------- Child objects and working data -------------------*/
   ST             st;               /* spectral transformation object */
+  DM             dm;               /* optional discretization, used for grid sequencing */
   DS             ds;               /* direct solver object */
   BV             V;                /* set of basis vectors and computed eigenvectors */
   BV             W;                /* left basis vectors (if left eigenvectors requested) */

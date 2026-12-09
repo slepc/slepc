@@ -524,6 +524,7 @@ from slepc4py.typing import (
     EPSArbitraryFunction,
     EPSEigenvalueComparison,
     EPSMonitorFunction,
+    EPSCreateOperatorsFunction,
     PEPStoppingFunction,
     PEPEigenvalueComparison,
     PEPMonitorFunction,

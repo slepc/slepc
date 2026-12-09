@@ -1623,6 +1623,155 @@ cdef class EPS(Object):
         cdef PetscMat Bmat = B.mat if B is not None else <PetscMat>NULL
         CHKERR(EPSSetOperators(self.eps, A.mat, Bmat))
 
+    def setDM(self, DM dm) -> None:
+        """
+        Set the DM that describes the discretization of the eigenproblem.
+
+        Logically collective.
+
+        Parameters
+        ----------
+        dm
+            The discretization.
+
+        Notes
+        -----
+        The `petsc4py.PETSc.DM` is also passed to the `petsc4py.PETSc.KSP`
+        of the spectral transformation, so that preconditioners can use it.
+        The `ST` still provides the operators of the `petsc4py.PETSc.KSP`.
+
+        See Also
+        --------
+        getDM, setCreateOperators, setGridSequence, slepc.EPSSetDM
+        """
+        CHKERR(EPSSetDM(self.eps, dm.dm))
+
+    def getDM(self) -> DM | None:
+        """
+        Get the DM that describes the discretization of the eigenproblem.
+
+        Not collective.
+
+        Returns
+        -------
+        petsc4py.PETSc.DM
+            The discretization, or `None` if not set. After grid sequencing,
+            this is the finest `petsc4py.PETSc.DM`.
+
+        See Also
+        --------
+        setDM, slepc.EPSGetDM
+        """
+        cdef PetscDM newdm = NULL
+        CHKERR(EPSGetDM(self.eps, &newdm))
+        if newdm == NULL: return None
+        cdef DM dm = DM()
+        dm.dm = newdm
+        CHKERR(PetscINCREF(dm.obj))
+        return dm
+
+    def setCreateOperators(
+        self,
+        createoperators: EPSCreateOperatorsFunction | None,
+        args: tuple[Any, ...] | None = None,
+        kargs: dict[str, Any] | None = None,
+    ) -> None:
+        """
+        Set a function that creates the matrices of the eigenproblem.
+
+        Logically collective.
+
+        Parameters
+        ----------
+        createoperators
+            A function ``createoperators(eps, *args, **kargs)`` that returns
+            the matrices ``(A, B)`` for the `petsc4py.PETSc.DM` given by
+            `getDM()`, with ``B=None`` for a standard eigenproblem.
+        args
+            Positional arguments for the function.
+        kargs
+            Keyword arguments for the function.
+
+        Notes
+        -----
+        `solve()` calls the function if no matrices have been set with
+        `setOperators()`, and on each new grid during grid sequencing.
+
+        See Also
+        --------
+        getCreateOperators, setDM, setGridSequence, slepc.EPSSetCreateOperators
+        """
+        if createoperators is not None:
+            if args is None: args = ()
+            if kargs is None: kargs = {}
+            self.set_attr('__createoperators__', (createoperators, args, kargs))
+            CHKERR(EPSSetCreateOperators(self.eps, EPS_CreateOperators, NULL))
+        else:
+            self.set_attr('__createoperators__', None)
+            CHKERR(EPSSetCreateOperators(self.eps, NULL, NULL))
+
+    def getCreateOperators(self) -> EPSCreateOperatorsFunction:
+        """
+        Get the function that creates the matrices of the eigenproblem.
+
+        Not collective.
+
+        Returns
+        -------
+        EPSCreateOperatorsFunction
+            The function, with its positional and keyword arguments.
+
+        See Also
+        --------
+        setCreateOperators
+        """
+        return self.get_attr('__createoperators__')
+
+    def setGridSequence(self, steps: int) -> None:
+        """
+        Set the number of grid refinements.
+
+        Logically collective.
+
+        Parameters
+        ----------
+        steps
+            The number of refinements, 0 disables grid sequencing.
+
+        Notes
+        -----
+        With grid sequencing, `solve()` solves the eigenproblem on the
+        `petsc4py.PETSc.DM` set with `setDM()`, refines the `petsc4py.PETSc.DM`,
+        creates the matrices with the function set by `setCreateOperators()`,
+        and solves again. The interpolated eigenvectors are the initial space
+        of the next grid.
+
+        See Also
+        --------
+        getGridSequence, setDM, setCreateOperators, slepc.EPSSetGridSequence
+        """
+        cdef PetscInt ival = asInt(steps)
+        CHKERR(EPSSetGridSequence(self.eps, ival))
+
+    def getGridSequence(self) -> int:
+        """
+        Get the number of grid refinements.
+
+        Not collective.
+
+        Returns
+        -------
+        int
+            The number of refinements.
+
+        See Also
+        --------
+        setGridSequence, slepc.EPSGetGridSequence
+        """
+        cdef PetscInt ival = 0
+        CHKERR(EPSGetGridSequence(self.eps, &ival))
+        return toInt(ival)
+
     def setDeflationSpace(self, space: Vec | list[Vec]) -> None:
         """
         Set vectors to form a basis of the deflation space.

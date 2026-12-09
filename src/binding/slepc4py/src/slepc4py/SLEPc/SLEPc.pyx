@@ -37,12 +37,14 @@ from petsc4py.PETSc cimport PetscObject, PetscViewer
 from petsc4py.PETSc cimport PetscRandom
 from petsc4py.PETSc cimport PetscVec, PetscMat
 from petsc4py.PETSc cimport PetscKSP
+from petsc4py.PETSc cimport PetscDM
 
 from petsc4py.PETSc cimport Comm
 from petsc4py.PETSc cimport Object, Viewer
 from petsc4py.PETSc cimport Random
 from petsc4py.PETSc cimport Vec, Mat
 from petsc4py.PETSc cimport KSP
+from petsc4py.PETSc cimport DM
 
 # -----------------------------------------------------------------------------
 
