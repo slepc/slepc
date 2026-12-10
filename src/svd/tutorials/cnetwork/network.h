@@ -18,7 +18,7 @@
 typedef enum { GRAPH_UNDIRECTED,
                GRAPH_DIRECTED,
                GRAPH_BIPARTITE } GraphType;
-SLEPC_EXTERN const char *GraphTypes[];
+SLEPC_INTERN const char *GraphTypes[];
 
 typedef enum { GRAPH_WEIGHT_UNWEIGHTED,
                GRAPH_WEIGHT_POSITIVE,
@@ -29,7 +29,7 @@ typedef enum { GRAPH_WEIGHT_UNWEIGHTED,
                GRAPH_WEIGHT_MULTIWEIGHTED,
                GRAPH_WEIGHT_DYNAMIC,
                GRAPH_WEIGHT_MULTIPOSWEIGHTED } GraphWeight;
-SLEPC_EXTERN const char *GraphWeights[];
+SLEPC_INTERN const char *GraphWeights[];
 
 struct _n_Graph {
   MPI_Comm      comm;
@@ -41,8 +41,8 @@ struct _n_Graph {
 };
 typedef struct _n_Graph* Graph;
 
-SLEPC_EXTERN PetscErrorCode GraphCreate(MPI_Comm,Graph*);
-SLEPC_EXTERN PetscErrorCode GraphDestroy(Graph*);
-SLEPC_EXTERN PetscErrorCode GraphPreload(Graph,char*);
-SLEPC_EXTERN PetscErrorCode GraphPreallocate(Graph,char*);
-SLEPC_EXTERN PetscErrorCode GraphLoadUnweighted(Graph,char*);
+SLEPC_INTERN PetscErrorCode GraphCreate(MPI_Comm,Graph*);
+SLEPC_INTERN PetscErrorCode GraphDestroy(Graph*);
+SLEPC_INTERN PetscErrorCode GraphPreload(Graph,char*);
+SLEPC_INTERN PetscErrorCode GraphPreallocate(Graph,char*);
+SLEPC_INTERN PetscErrorCode GraphLoadUnweighted(Graph,char*);

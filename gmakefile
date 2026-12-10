@@ -70,7 +70,7 @@ ifneq ($(filter-out help clean distclean check info gmakeinfo checkbadSource del
 include $(generated)
 endif
 
-# implies shared libraries with MS compilers
+# implies Windows/Cygwin shared libraries using dllexport/dllimport
 ifeq ($(PETSC_DLL_EXPORTS),1)
 $(OBJDIR)/%.o : CCPPFLAGS+=-Dslepc_EXPORTS
 $(OBJDIR)/%.o : CXXCPPFLAGS+=-Dslepc_EXPORTS

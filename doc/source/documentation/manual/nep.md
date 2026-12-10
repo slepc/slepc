@@ -257,12 +257,12 @@ or via the options database command `-nep_type` followed by the name of the meth
 
  |Method                      |`NEPType`      |Options Database |  Need $T'(\cdot)$ | Two-sided
  |----------------------------|---------------|-----------------|-------------------|--------------
- |Residual inverse iteration  |`NEPRII`       |`rii`            |       no          |
+ |Residual inverse iteration  |`NEPRII`       |`rii`            |       no          |    ` `
  |Successive linear problems  |`NEPSLP`       |`slp`            |       yes         |    yes
- |Nonlinear Arnoldi           |`NEPNARNOLDI`  |`narnoldi`       |       no          |
+ |Nonlinear Arnoldi           |`NEPNARNOLDI`  |`narnoldi`       |       no          |    ` `
  |Rational Krylov (NLEIGS)    |`NEPNLEIGS`    |`nleigs`         |       no          |    yes
- |Contour integral SS         |`NEPCISS`      |`ciss`           |       yes         |
- |Polynomial interpolation    |`NEPINTERPOL`  |`interpol`       |       no          |
+ |Contour integral SS         |`NEPCISS`      |`ciss`           |       yes         |    ` `
+ |Polynomial interpolation    |`NEPINTERPOL`  |`interpol`       |       no          |    ` `
 
 :::
 
