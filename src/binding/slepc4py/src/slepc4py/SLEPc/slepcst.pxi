@@ -8,6 +8,11 @@ cdef extern from * nogil:
     SlepcSTType STPRECOND
     SlepcSTType STFILTER
 
+    ctypedef PetscErrorCode (*SlepcSTCtxDel)(void*)
+    ctypedef PetscErrorCode (*SlepcSTShiftCallbackFunction)(SlepcST,
+                                                            PetscScalar,
+                                                            void*) except PETSC_ERR_PYTHON
+
     ctypedef enum SlepcSTMatMode "STMatMode":
         ST_MATMODE_COPY
         ST_MATMODE_INPLACE
@@ -26,6 +31,7 @@ cdef extern from * nogil:
 
     PetscErrorCode STGetShift(SlepcST, PetscScalar*)
     PetscErrorCode STSetShift(SlepcST, PetscScalar)
+    PetscErrorCode STSetShiftCallback(SlepcST, SlepcSTShiftCallbackFunction, void*, SlepcSTCtxDel)
 
     PetscErrorCode STGetKSP(SlepcST, PetscKSP*)
     PetscErrorCode STSetKSP(SlepcST, PetscKSP)
@@ -79,3 +85,25 @@ cdef extern from * nogil:
     PetscErrorCode STFilterGetDegree(SlepcST, PetscInt*)
     PetscErrorCode STFilterSetDamping(SlepcST, SlepcSTFilterDamping)
     PetscErrorCode STFilterGetDamping(SlepcST, SlepcSTFilterDamping*)
+
+# -----------------------------------------------------------------------------
+
+cdef inline ST ref_ST(SlepcST st):
+    cdef ST ob = <ST> ST()
+    ob.st = st
+    CHKERR(PetscINCREF(ob.obj))
+    return ob
+
+# -----------------------------------------------------------------------------
+
+cdef PetscErrorCode ST_ShiftCallback(
+    SlepcST     st,
+    PetscScalar sigma,
+    void        *ctx,
+    ) except PETSC_ERR_PYTHON with gil:
+    cdef ST St = ref_ST(st)
+    (shiftcallback, args, kargs) = St.get_attr('__shiftcallback__')
+    shiftcallback(St, toScalar(sigma), *args, **kargs)
+    return PETSC_SUCCESS
+
+# -----------------------------------------------------------------------------

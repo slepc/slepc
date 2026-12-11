@@ -343,6 +343,51 @@ cdef class ST(Object):
         CHKERR(STGetShift(self.st, &sval))
         return toScalar(sval)
 
+    def setShiftCallback(
+        self,
+        shiftcallback: STShiftCallbackFunction | None,
+        args: tuple[Any, ...] | None = None,
+        kargs: dict[str, Any] | None = None,
+    ) -> None:
+        r"""
+        Set a function that is called each time the shift is set or changed.
+
+        Logically collective.
+
+        Parameters
+        ----------
+        shiftcallback
+            A function ``shiftcallback(st, sigma, *args, **kargs)``, where
+            ``sigma`` is the value of the shift.
+        args
+            Positional arguments for the function.
+        kargs
+            Keyword arguments for the function.
+
+        Notes
+        -----
+        The function is called when `setUp()` builds the operator from the
+        shift, and when `setShift()` changes the shift after `setUp()`. In
+        both cases, the function is called before the ``KSP`` is set up with
+        the matrix :math:`A-\sigma B`.
+
+        This is useful when the matrix used to build the preconditioner
+        depends on the shift, for instance when a multigrid preconditioner
+        discretizes :math:`A-\sigma B` on coarser grids.
+
+        See Also
+        --------
+        setShift, setPreconditionerMat, slepc.STSetShiftCallback
+        """
+        if shiftcallback is not None:
+            if args is None: args = ()
+            if kargs is None: kargs = {}
+            self.set_attr('__shiftcallback__', (shiftcallback, args, kargs))
+            CHKERR(STSetShiftCallback(self.st, ST_ShiftCallback, NULL, NULL))
+        else:
+            self.set_attr('__shiftcallback__', None)
+            CHKERR(STSetShiftCallback(self.st, NULL, NULL, NULL))
+
     def setTransform(self, flag: bool = True) -> None:
         """
         Set a flag to indicate whether the transformed matrices are computed or not.
