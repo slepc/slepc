@@ -17,8 +17,8 @@ class HPDDM(package.Package):
     package.Package.__init__(self,argdb,log)
     self.packagename    = 'hpddm'
     self.downloadable   = True
-    self.gitcommit      = '89a4cfbb3f9077c67bd5b4f5ec45e6f9b0cefadc'
-    # self.version        = '2.4.1'
+    # self.gitcommit      = '1708d927349ad471f2cbeb46b9bf036ad3736bf3'
+    self.version        = '2.4.2'
     obj = self.version if hasattr(self,'version') else self.gitcommit
     self.url            = 'https://github.com/hpddm/hpddm/archive/'+('v'+obj if hasattr(self,'version') else obj)+'.tar.gz'
     self.archive        = 'hpddm-'+obj+'.tar.gz'
