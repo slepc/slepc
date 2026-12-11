@@ -82,6 +82,9 @@ struct _p_ST {
   Mat              P;                /* matrix from which preconditioner is built */
   Mat              M;                /* matrix corresponding to the non-inverted part of the operator */
   PetscBool        sigma_set;        /* whether the user provided the shift or not */
+  STShiftCallbackFn *shiftcallback;  /* user function called before the KSP is set up with a new shift */
+  PetscCtx         shiftctx;         /* context for the shift callback */
+  PetscCtxDestroyFn *shiftdestroy;   /* routine for destroying the context of the shift callback */
   PetscBool        asymm;            /* the user matrices are all symmetric */
   PetscBool        aherm;            /* the user matrices are all hermitian */
   void             *data;
@@ -124,6 +127,16 @@ SLEPC_INTERN PetscErrorCode STApply_Generic(ST,Vec,Vec);
 SLEPC_INTERN PetscErrorCode STApplyMat_Generic(ST,Mat,Mat);
 SLEPC_INTERN PetscErrorCode STApplyTranspose_Generic(ST,Vec,Vec);
 SLEPC_INTERN PetscErrorCode STApplyHermitianTranspose_Generic(ST,Vec,Vec);
+
+/*
+  ST_ShiftCallback - Calls the user function set with STSetShiftCallback(), if any
+*/
+static inline PetscErrorCode ST_ShiftCallback(ST st,PetscScalar sigma)
+{
+  PetscFunctionBegin;
+  if (st->shiftcallback) PetscCallBack("ST shift callback",(*st->shiftcallback)(st,sigma,st->shiftctx));
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
 
 /*
   ST_KSPSetOperators - Sets the KSP matrices

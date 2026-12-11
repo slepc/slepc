@@ -146,6 +146,7 @@ PetscErrorCode STDestroy(ST *st)
   if (--((PetscObject)*st)->refct > 0) { *st = NULL; PetscFunctionReturn(PETSC_SUCCESS); }
   PetscCall(STReset(*st));
   PetscTryTypeMethod(*st,destroy);
+  if ((*st)->shiftdestroy) PetscCall((*(*st)->shiftdestroy)(&(*st)->shiftctx));
   PetscCall(KSPDestroy(&(*st)->ksp));
   PetscCall(PetscHeaderDestroy(st));
   PetscFunctionReturn(PETSC_SUCCESS);
@@ -205,6 +206,9 @@ PetscErrorCode STCreate(MPI_Comm comm,ST *newst)
   st->P            = NULL;
   st->M            = NULL;
   st->sigma_set    = PETSC_FALSE;
+  st->shiftcallback = NULL;
+  st->shiftctx     = NULL;
+  st->shiftdestroy = NULL;
   st->asymm        = PETSC_FALSE;
   st->aherm        = PETSC_FALSE;
   st->data         = NULL;
@@ -656,7 +660,7 @@ PetscErrorCode STGetSplitPreconditionerInfo(ST st,PetscInt *n,MatStructure *strp
 
    Level: intermediate
 
-.seealso: [](ch:st), `EPSSetTarget()`, `STGetShift()`, `STSetDefaultShift()`
+.seealso: [](ch:st), `EPSSetTarget()`, `STGetShift()`, `STSetDefaultShift()`, `STSetShiftCallback()`
 @*/
 PetscErrorCode STSetShift(ST st,PetscScalar shift)
 {
@@ -666,7 +670,10 @@ PetscErrorCode STSetShift(ST st,PetscScalar shift)
   PetscValidLogicalCollectiveScalar(st,shift,2);
   if (st->sigma != shift) {
     STCheckNotSeized(st,1);
-    if (st->state==ST_STATE_SETUP) PetscTryTypeMethod(st,setshift,shift);
+    if (st->state==ST_STATE_SETUP) {
+      PetscCall(ST_ShiftCallback(st,shift));
+      PetscTryTypeMethod(st,setshift,shift);
+    }
     st->sigma = shift;
   }
   st->sigma_set = PETSC_TRUE;
@@ -694,6 +701,45 @@ PetscErrorCode STGetShift(ST st,PetscScalar* shift)
   PetscValidHeaderSpecific(st,ST_CLASSID,1);
   PetscAssertPointer(shift,2);
   *shift = st->sigma;
+  PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/*@C
+   STSetShiftCallback - Sets a function that is called each time the shift is set
+   or changed, before the `KSP` of the spectral transformation is set up with it.
+
+   Logically Collective
+
+   Input Parameters:
++  st      - the spectral transformation context
+.  func    - the callback function, see `STShiftCallbackFn` for the calling sequence
+.  ctx     - context for private data for the callback (may be `NULL`)
+-  destroy - a routine for destroying the context (may be `NULL`), see `PetscCtxDestroyFn`
+             for the calling sequence
+
+   Notes:
+   The callback is called when `STSetUp()` builds the operator from the shift, and
+   when `STSetShift()` changes the shift after `STSetUp()`. It receives the value
+   of the shift that will be used to build the matrix $A-\sigma B$.
+
+   This is useful when the matrix used to build the preconditioner depends on the
+   shift, for instance when a multigrid preconditioner discretizes $A-\sigma B$
+   on coarser grids.
+
+   The callback is kept when `STReset()` is called.
+
+   Level: advanced
+
+.seealso: [](ch:st), `STShiftCallbackFn`, `STSetShift()`, `STSetPreconditionerMat()`
+@*/
+PetscErrorCode STSetShiftCallback(ST st,STShiftCallbackFn *func,PetscCtx ctx,PetscCtxDestroyFn *destroy)
+{
+  PetscFunctionBegin;
+  PetscValidHeaderSpecific(st,ST_CLASSID,1);
+  if (st->shiftdestroy) PetscCall((*st->shiftdestroy)(&st->shiftctx));
+  st->shiftcallback = func;
+  st->shiftctx      = ctx;
+  st->shiftdestroy  = destroy;
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
