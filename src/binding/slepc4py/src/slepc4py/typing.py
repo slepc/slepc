@@ -11,6 +11,7 @@ from petsc4py.PETSc import (
     Mat,
 )
 from .SLEPc import (
+    ST,
     EPS,
     PEP,
     NEP,
@@ -26,6 +27,7 @@ __all__ = [
     'ArrayComplex',
     'ArrayScalar',
     'LayoutSizeSpec',
+    'STShiftCallbackFunction',
     'EPSStoppingFunction',
     'EPSArbitraryFunction',
     'EPSEigenvalueComparison',
@@ -76,6 +78,11 @@ LayoutSizeSpec = int | tuple[int, int]
    A single `int` indicates global size.
    A `tuple` of `int` indicates ``(local_size, global_size)``.
 """
+
+# --- ST ---
+
+STShiftCallbackFunction = Callable[[ST, Scalar], None]
+"""`ST` shift callback."""
 
 # --- EPS ---
 

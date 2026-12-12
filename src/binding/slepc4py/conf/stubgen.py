@@ -520,6 +520,7 @@ from petsc4py.typing import (
 )
 
 from slepc4py.typing import (
+    STShiftCallbackFunction,
     EPSStoppingFunction,
     EPSArbitraryFunction,
     EPSEigenvalueComparison,

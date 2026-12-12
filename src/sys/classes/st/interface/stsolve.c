@@ -482,6 +482,7 @@ PetscErrorCode STComputeOperator(ST st)
     PetscCall(PetscLogEventBegin(ST_ComputeOperator,st,0,0,0));
     PetscUseTypeMethod(st,computeoperator);
     PetscCall(PetscLogEventEnd(ST_ComputeOperator,st,0,0,0));
+    PetscCall(ST_ShiftCallback(st,st->sigma));
     if (st->usesksp) {
       if (!st->ksp) PetscCall(STGetKSP(st,&st->ksp));
       if (st->P) {

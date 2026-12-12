@@ -102,6 +102,23 @@ SLEPC_EXTERN PetscErrorCode STSetKSP(ST,KSP);
 SLEPC_EXTERN PetscErrorCode STGetKSP(ST,KSP*);
 SLEPC_EXTERN PetscErrorCode STSetShift(ST,PetscScalar);
 SLEPC_EXTERN PetscErrorCode STGetShift(ST,PetscScalar*);
+
+/*S
+   STShiftCallbackFn - A prototype of a function that would be passed to
+   `STSetShiftCallback()`.
+
+   Calling Sequence:
++  st    - the spectral transformation context
+.  sigma - the value of the shift
+-  ctx   - optional context, as set by `STSetShiftCallback()`
+
+   Level: advanced
+
+.seealso: [](ch:st), `STSetShiftCallback()`, `STSetShift()`
+S*/
+PETSC_EXTERN_TYPEDEF typedef PetscErrorCode STShiftCallbackFn(ST st,PetscScalar sigma,PetscCtx ctx);
+
+SLEPC_EXTERN PetscErrorCode STSetShiftCallback(ST,STShiftCallbackFn*,PetscCtx,PetscCtxDestroyFn*);
 SLEPC_EXTERN PetscErrorCode STSetDefaultShift(ST,PetscScalar);
 SLEPC_EXTERN PetscErrorCode STScaleShift(ST,PetscScalar);
 SLEPC_EXTERN PetscErrorCode STSetBalanceMatrix(ST,Vec);

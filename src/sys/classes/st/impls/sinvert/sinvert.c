@@ -143,6 +143,7 @@ static PetscErrorCode STSetUp_Sinvert(ST st)
       if (st->Psplit) {  /* build custom preconditioner from the split matrices */
         PetscCall(STMatMAXPY_Private(st,st->sigma,0.0,0,coeffs?coeffs+((nmat-1)*nmat)/2:NULL,PETSC_TRUE,PETSC_TRUE,&st->Pmat));
       }
+      PetscCall(ST_ShiftCallback(st,st->sigma));
       PetscCall(ST_KSPSetOperators(st,st->P,st->Pmat?st->Pmat:st->P));
     } else {
       for (k=0;k<nmat;k++) {
