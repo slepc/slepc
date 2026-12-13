@@ -71,7 +71,7 @@ PetscErrorCode NEPSetUp(NEP nep)
   PetscValidHeaderSpecific(nep,NEP_CLASSID,1);
   NEPCheckProblem(nep,1);
   if (nep->state) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(NEP_SetUp,nep,0,0,0));
+  PetscCall(PetscLogEventBegin(NEP_SetUp,nep,NULL,NULL,NULL));
 
   /* reset the convergence flag from the previous solves */
   nep->reason = NEP_CONVERGED_ITERATING;
@@ -209,7 +209,7 @@ PetscErrorCode NEPSetUp(NEP nep)
     PetscCall(SlepcBasisDestroy_Private(&nep->nini,&nep->IS));
     nep->nini = k;
   }
-  PetscCall(PetscLogEventEnd(NEP_SetUp,nep,0,0,0));
+  PetscCall(PetscLogEventEnd(NEP_SetUp,nep,NULL,NULL,NULL));
   nep->state = NEP_STATE_SETUP;
   PetscFunctionReturn(PETSC_SUCCESS);
 }

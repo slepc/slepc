@@ -116,7 +116,7 @@ PetscErrorCode BVBiorthogonalizeColumn(BV V,BV W,PetscInt j)
   PetscCheck(!V->ops->gramschmidt && !W->ops->gramschmidt,PetscObjectComm((PetscObject)V),PETSC_ERR_SUP,"Object has a special GS function");
 
   /* bi-orthogonalize */
-  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,V,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,V,NULL,NULL,NULL));
   ksavev = V->k;
   lsavev = V->l;
   ksavew = W->k;
@@ -137,7 +137,7 @@ PetscErrorCode BVBiorthogonalizeColumn(BV V,BV W,PetscInt j)
   V->l = lsavev;
   W->k = ksavew;
   W->l = lsavew;
-  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,V,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,V,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscCall(PetscObjectStateIncrease((PetscObject)W));
   PetscFunctionReturn(PETSC_SUCCESS);
@@ -190,7 +190,7 @@ PetscErrorCode BVBiorthonormalizeColumn(BV V,BV W,PetscInt j,PetscReal *delta)
   PetscCheck(!V->ops->gramschmidt && !W->ops->gramschmidt,PetscObjectComm((PetscObject)V),PETSC_ERR_SUP,"Object has a special GS function");
 
   /* bi-orthogonalize */
-  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,V,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,V,NULL,NULL,NULL));
   ksavev = V->k;
   lsavev = V->l;
   ksavew = W->k;
@@ -211,10 +211,10 @@ PetscErrorCode BVBiorthonormalizeColumn(BV V,BV W,PetscInt j,PetscReal *delta)
   V->l = lsavev;
   W->k = ksavew;
   W->l = lsavew;
-  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,V,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,V,NULL,NULL,NULL));
 
   /* scale */
-  PetscCall(PetscLogEventBegin(BV_Scale,V,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_Scale,V,NULL,NULL,NULL));
   PetscCall(BVGetColumn(V,j,&y));
   PetscCall(BVGetColumn(W,j,&z));
   PetscCall(VecDot(z,y,&alpha));
@@ -223,7 +223,7 @@ PetscErrorCode BVBiorthonormalizeColumn(BV V,BV W,PetscInt j,PetscReal *delta)
   deltat = PetscSqrtReal(PetscAbsScalar(alpha));
   PetscUseTypeMethod(V,scale,j,1.0/PetscConj(alpha/deltat));
   PetscUseTypeMethod(W,scale,j,1.0/deltat);
-  PetscCall(PetscLogEventEnd(BV_Scale,V,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_Scale,V,NULL,NULL,NULL));
   if (delta) *delta = deltat;
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscCall(PetscObjectStateIncrease((PetscObject)W));

@@ -128,7 +128,7 @@ PetscErrorCode SVDSolve(SVD svd)
   PetscFunctionBegin;
   PetscValidHeaderSpecific(svd,SVD_CLASSID,1);
   if (svd->state>=SVD_STATE_SOLVED) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(SVD_Solve,svd,0,0,0));
+  PetscCall(PetscLogEventBegin(SVD_Solve,svd,NULL,NULL,NULL));
 
   /* call setup */
   PetscCall(SVDSetUp(svd));
@@ -173,7 +173,7 @@ PetscErrorCode SVDSolve(SVD svd)
     for (i=0;i<svd->nconv;i++) svd->perm[i] = workperm[svd->nconv-i-1];
     PetscCall(PetscFree(workperm));
   }
-  PetscCall(PetscLogEventEnd(SVD_Solve,svd,0,0,0));
+  PetscCall(PetscLogEventEnd(SVD_Solve,svd,NULL,NULL,NULL));
 
   /* various viewers */
   PetscCall(SVDViewFromOptions(svd,NULL,"-svd_view"));

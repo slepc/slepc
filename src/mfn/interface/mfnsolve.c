@@ -29,11 +29,11 @@ static PetscErrorCode MFNSolve_Private(MFN mfn,Vec b,Vec x)
   PetscCheck(mfn->bnorm,PetscObjectComm((PetscObject)mfn),PETSC_ERR_ARG_WRONG,"Cannot pass a zero b vector to MFNSolve()");
 
   /* call solver */
-  PetscCall(PetscLogEventBegin(MFN_Solve,mfn,b,x,0));
+  PetscCall(PetscLogEventBegin(MFN_Solve,mfn,b,x,NULL));
   if (b!=x) PetscCall(VecLockReadPush(b));
   PetscUseTypeMethod(mfn,solve,b,x);
   if (b!=x) PetscCall(VecLockReadPop(b));
-  PetscCall(PetscLogEventEnd(MFN_Solve,mfn,b,x,0));
+  PetscCall(PetscLogEventEnd(MFN_Solve,mfn,b,x,NULL));
 
   PetscCheck(mfn->reason,PetscObjectComm((PetscObject)mfn),PETSC_ERR_PLIB,"Internal error, solver returned without setting converged reason");
 

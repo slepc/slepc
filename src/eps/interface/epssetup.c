@@ -291,7 +291,7 @@ PetscErrorCode EPSSetUp(EPS eps)
   PetscFunctionBegin;
   PetscValidHeaderSpecific(eps,EPS_CLASSID,1);
   if (eps->state) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(EPS_SetUp,eps,0,0,0));
+  PetscCall(PetscLogEventBegin(EPS_SetUp,eps,NULL,NULL,NULL));
 
   /* reset the convergence flag from the previous solves */
   eps->reason = EPS_CONVERGED_ITERATING;
@@ -447,7 +447,7 @@ PetscErrorCode EPSSetUp(EPS eps)
     eps->ninil = k;
   }
 
-  PetscCall(PetscLogEventEnd(EPS_SetUp,eps,0,0,0));
+  PetscCall(PetscLogEventEnd(EPS_SetUp,eps,NULL,NULL,NULL));
   eps->state = EPS_STATE_SETUP;
   PetscFunctionReturn(PETSC_SUCCESS);
 }

@@ -61,9 +61,9 @@ PetscErrorCode LMESolve(LME lme)
 
   /* call solver */
   PetscCheck(lme->ops->solve[lme->problem_type],PetscObjectComm((PetscObject)lme),PETSC_ERR_SUP,"The specified solver does not support equation type %s",LMEProblemTypes[lme->problem_type]);
-  PetscCall(PetscLogEventBegin(LME_Solve,lme,0,0,0));
+  PetscCall(PetscLogEventBegin(LME_Solve,lme,NULL,NULL,NULL));
   PetscUseTypeMethod(lme,solve[lme->problem_type]);
-  PetscCall(PetscLogEventEnd(LME_Solve,lme,0,0,0));
+  PetscCall(PetscLogEventEnd(LME_Solve,lme,NULL,NULL,NULL));
 
   PetscCheck(lme->reason,PetscObjectComm((PetscObject)lme),PETSC_ERR_PLIB,"Internal error, solver returned without setting converged reason");
 
@@ -321,7 +321,7 @@ PetscErrorCode LMEComputeError(LME lme,PetscReal *error)
   PetscValidHeaderSpecific(lme,LME_CLASSID,1);
   PetscAssertPointer(error,2);
 
-  PetscCall(PetscLogEventBegin(LME_ComputeError,lme,0,0,0));
+  PetscCall(PetscLogEventBegin(LME_ComputeError,lme,NULL,NULL,NULL));
   /* compute residual norm */
   switch (lme->problem_type) {
     case LME_LYAPUNOV:
@@ -333,6 +333,6 @@ PetscErrorCode LMEComputeError(LME lme,PetscReal *error)
 
   /* compute error */
   /* currently we only support absolute error, so just return the norm */
-  PetscCall(PetscLogEventEnd(LME_ComputeError,lme,0,0,0));
+  PetscCall(PetscLogEventEnd(LME_ComputeError,lme,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }

@@ -98,7 +98,7 @@ PetscErrorCode PEPSolve(PEP pep)
   PetscFunctionBegin;
   PetscValidHeaderSpecific(pep,PEP_CLASSID,1);
   if (pep->state>=PEP_STATE_SOLVED) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(PEP_Solve,pep,0,0,0));
+  PetscCall(PetscLogEventBegin(PEP_Solve,pep,NULL,NULL,NULL));
 
   /* call setup */
   PetscCall(PEPSetUp(pep));
@@ -155,7 +155,7 @@ PetscErrorCode PEPSolve(PEP pep)
 
   /* sort eigenvalues according to pep->which parameter */
   PetscCall(SlepcSortEigenvalues(pep->sc,pep->nconv,pep->eigr,pep->eigi,pep->perm));
-  PetscCall(PetscLogEventEnd(PEP_Solve,pep,0,0,0));
+  PetscCall(PetscLogEventEnd(PEP_Solve,pep,NULL,NULL,NULL));
 
   /* various viewers */
   PetscCall(PEPViewFromOptions(pep,NULL,"-pep_view"));

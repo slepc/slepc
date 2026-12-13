@@ -42,7 +42,7 @@ PetscErrorCode MFNSetUp(MFN mfn)
   mfn->reason = MFN_CONVERGED_ITERATING;
 
   if (mfn->setupcalled) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(MFN_SetUp,mfn,0,0,0));
+  PetscCall(PetscLogEventBegin(MFN_SetUp,mfn,NULL,NULL,NULL));
 
   /* Set default solver type (MFNSetFromOptions was not called) */
   if (!((PetscObject)mfn)->type_name) PetscCall(MFNSetType(mfn,MFNKRYLOV));
@@ -60,7 +60,7 @@ PetscErrorCode MFNSetUp(MFN mfn)
   /* set tolerance if not yet set */
   if (mfn->tol==(PetscReal)PETSC_DETERMINE) mfn->tol = SLEPC_DEFAULT_TOL;
 
-  PetscCall(PetscLogEventEnd(MFN_SetUp,mfn,0,0,0));
+  PetscCall(PetscLogEventEnd(MFN_SetUp,mfn,NULL,NULL,NULL));
   mfn->setupcalled = 1;
   PetscFunctionReturn(PETSC_SUCCESS);
 }

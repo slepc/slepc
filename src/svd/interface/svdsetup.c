@@ -241,7 +241,7 @@ PetscErrorCode SVDSetUp(SVD svd)
   PetscFunctionBegin;
   PetscValidHeaderSpecific(svd,SVD_CLASSID,1);
   if (svd->state) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(SVD_SetUp,svd,0,0,0));
+  PetscCall(PetscLogEventBegin(SVD_SetUp,svd,NULL,NULL,NULL));
 
   /* reset the convergence flag from the previous solves */
   svd->reason = SVD_CONVERGED_ITERATING;
@@ -406,7 +406,7 @@ PetscErrorCode SVDSetUp(SVD svd)
     svd->ninil = k;
   }
 
-  PetscCall(PetscLogEventEnd(SVD_SetUp,svd,0,0,0));
+  PetscCall(PetscLogEventEnd(SVD_SetUp,svd,NULL,NULL,NULL));
   svd->state = SVD_STATE_SETUP;
   PetscFunctionReturn(PETSC_SUCCESS);
 }

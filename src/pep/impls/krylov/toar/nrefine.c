@@ -1287,7 +1287,7 @@ PetscErrorCode PEPNewtonRefinement_TOAR(PEP pep,PetscScalar sigma,PetscInt *maxi
   PEP_REFINE_MATSHELL *ctx;
 
   PetscFunctionBegin;
-  PetscCall(PetscLogEventBegin(PEP_Refine,pep,0,0,0));
+  PetscCall(PetscLogEventBegin(PEP_Refine,pep,NULL,NULL,NULL));
   PetscCheck(k<=pep->n,PetscObjectComm((PetscObject)pep),PETSC_ERR_SUP,"Multiple Refinement available only for invariant pairs of dimension smaller than n=%" PetscInt_FMT,pep->n);
   /* the input tolerance is not being taken into account (by the moment) */
   its = *maxits;
@@ -1415,6 +1415,6 @@ PetscErrorCode PEPNewtonRefinement_TOAR(PEP pep,PetscScalar sigma,PetscInt *maxi
     PetscCall(MatDestroy(&P));
     break;
   }
-  PetscCall(PetscLogEventEnd(PEP_Refine,pep,0,0,0));
+  PetscCall(PetscLogEventEnd(PEP_Refine,pep,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }

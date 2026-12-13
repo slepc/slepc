@@ -254,13 +254,13 @@ static PetscErrorCode MatMult_STOperator(Mat Op,Vec x,Vec y)
   PetscFunctionBegin;
   PetscCall(MatShellGetContext(Op,&st));
   PetscCall(STSetUp(st));
-  PetscCall(PetscLogEventBegin(ST_Apply,st,x,y,0));
+  PetscCall(PetscLogEventBegin(ST_Apply,st,x,y,NULL));
   if (st->D) { /* with balancing */
     PetscCall(VecPointwiseDivide(st->wb,x,st->D));
     PetscUseTypeMethod(st,apply,st->wb,y);
     PetscCall(VecPointwiseMult(y,y,st->D));
   } else PetscUseTypeMethod(st,apply,x,y);
-  PetscCall(PetscLogEventEnd(ST_Apply,st,x,y,0));
+  PetscCall(PetscLogEventEnd(ST_Apply,st,x,y,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -271,13 +271,13 @@ static PetscErrorCode MatMultTranspose_STOperator(Mat Op,Vec x,Vec y)
   PetscFunctionBegin;
   PetscCall(MatShellGetContext(Op,&st));
   PetscCall(STSetUp(st));
-  PetscCall(PetscLogEventBegin(ST_ApplyTranspose,st,x,y,0));
+  PetscCall(PetscLogEventBegin(ST_ApplyTranspose,st,x,y,NULL));
   if (st->D) { /* with balancing */
     PetscCall(VecPointwiseMult(st->wb,x,st->D));
     PetscUseTypeMethod(st,applytrans,st->wb,y);
     PetscCall(VecPointwiseDivide(y,y,st->D));
   } else PetscUseTypeMethod(st,applytrans,x,y);
-  PetscCall(PetscLogEventEnd(ST_ApplyTranspose,st,x,y,0));
+  PetscCall(PetscLogEventEnd(ST_ApplyTranspose,st,x,y,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -289,7 +289,7 @@ static PetscErrorCode MatMultHermitianTranspose_STOperator(Mat Op,Vec x,Vec y)
   PetscFunctionBegin;
   PetscCall(MatShellGetContext(Op,&st));
   PetscCall(STSetUp(st));
-  PetscCall(PetscLogEventBegin(ST_ApplyHermitianTranspose,st,x,y,0));
+  PetscCall(PetscLogEventBegin(ST_ApplyHermitianTranspose,st,x,y,NULL));
   if (st->ops->applyhermtrans) {
     if (st->D) { /* with balancing */
       PetscCall(VecConjugate(st->D));
@@ -309,7 +309,7 @@ static PetscErrorCode MatMultHermitianTranspose_STOperator(Mat Op,Vec x,Vec y)
     } else PetscUseTypeMethod(st,applytrans,st->wht,y);
     PetscCall(VecConjugate(y));
   }
-  PetscCall(PetscLogEventEnd(ST_ApplyHermitianTranspose,st,x,y,0));
+  PetscCall(PetscLogEventEnd(ST_ApplyHermitianTranspose,st,x,y,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 #endif
@@ -321,9 +321,9 @@ static PetscErrorCode MatMatMult_STOperator(Mat Op,Mat B,Mat C,void *ctx)
   PetscFunctionBegin;
   PetscCall(MatShellGetContext(Op,&st));
   PetscCall(STSetUp(st));
-  PetscCall(PetscLogEventBegin(ST_Apply,st,B,C,0));
+  PetscCall(PetscLogEventBegin(ST_Apply,st,B,C,NULL));
   PetscCall(STApplyMat_Generic(st,B,C));
-  PetscCall(PetscLogEventEnd(ST_Apply,st,B,C,0));
+  PetscCall(PetscLogEventEnd(ST_Apply,st,B,C,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -479,9 +479,9 @@ PetscErrorCode STComputeOperator(ST st)
     PetscCall(PetscInfo(st,"Building the operator matrices\n"));
     STCheckMatrices(st,1);
     if (!st->T) PetscCall(PetscCalloc1(PetscMax(2,st->nmat),&st->T));
-    PetscCall(PetscLogEventBegin(ST_ComputeOperator,st,0,0,0));
+    PetscCall(PetscLogEventBegin(ST_ComputeOperator,st,NULL,NULL,NULL));
     PetscUseTypeMethod(st,computeoperator);
-    PetscCall(PetscLogEventEnd(ST_ComputeOperator,st,0,0,0));
+    PetscCall(PetscLogEventEnd(ST_ComputeOperator,st,NULL,NULL,NULL));
     PetscCall(ST_ShiftCallback(st,st->sigma));
     if (st->usesksp) {
       if (!st->ksp) PetscCall(STGetKSP(st,&st->ksp));
@@ -530,7 +530,7 @@ PetscErrorCode STSetUp(ST st)
       PetscCall(PetscInfo(st,"Setting up updated ST\n"));
       break;
   }
-  PetscCall(PetscLogEventBegin(ST_SetUp,st,0,0,0));
+  PetscCall(PetscLogEventBegin(ST_SetUp,st,NULL,NULL,NULL));
   if (st->state!=ST_STATE_UPDATED) {
     if (!(st->nmat<3 && st->opready)) {
       if (st->T) {
@@ -551,7 +551,7 @@ PetscErrorCode STSetUp(ST st)
   }
   PetscTryTypeMethod(st,setup);
   st->state = ST_STATE_SETUP;
-  PetscCall(PetscLogEventEnd(ST_SetUp,st,0,0,0));
+  PetscCall(PetscLogEventEnd(ST_SetUp,st,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -778,12 +778,12 @@ PetscErrorCode STMatSetUp(ST st,PetscScalar sigma,PetscScalar coeffs[])
   PetscValidLogicalCollectiveScalar(st,sigma,2);
   STCheckMatrices(st,1);
 
-  PetscCall(PetscLogEventBegin(ST_MatSetUp,st,0,0,0));
+  PetscCall(PetscLogEventBegin(ST_MatSetUp,st,NULL,NULL,NULL));
   PetscCall(STMatMAXPY_Private(st,sigma,0.0,0,coeffs,PETSC_TRUE,PETSC_FALSE,&st->P));
   if (st->Psplit) PetscCall(STMatMAXPY_Private(st,sigma,0.0,0,coeffs,PETSC_TRUE,PETSC_TRUE,&st->Pmat));
   PetscCall(ST_KSPSetOperators(st,st->P,st->Pmat?st->Pmat:st->P));
   PetscCall(KSPSetUp(st->ksp));
-  PetscCall(PetscLogEventEnd(ST_MatSetUp,st,0,0,0));
+  PetscCall(PetscLogEventEnd(ST_MatSetUp,st,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 

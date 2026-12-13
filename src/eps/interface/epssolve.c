@@ -95,7 +95,7 @@ static PetscErrorCode EPSSolve_Private(EPS eps)
   Mat            A,B;
 
   PetscFunctionBegin;
-  PetscCall(PetscLogEventBegin(EPS_Solve,eps,0,0,0));
+  PetscCall(PetscLogEventBegin(EPS_Solve,eps,NULL,NULL,NULL));
 
   /* Call setup */
   PetscCall(EPSSetUp(eps));
@@ -157,7 +157,7 @@ static PetscErrorCode EPSSolve_Private(EPS eps)
   /* Sort eigenvalues according to eps->which parameter */
   if (eps->problem_type==EPS_HAMILT) PetscCall(SlepcSortEigenvaluesSpecial(eps->sc,eps->nconv,eps->eigr,eps->eigi,eps->perm));
   else PetscCall(SlepcSortEigenvalues(eps->sc,eps->nconv,eps->eigr,eps->eigi,eps->perm));
-  PetscCall(PetscLogEventEnd(EPS_Solve,eps,0,0,0));
+  PetscCall(PetscLogEventEnd(EPS_Solve,eps,NULL,NULL,NULL));
 
   /* Various viewers */
   PetscCall(EPSViewFromOptions(eps,NULL,"-eps_view"));

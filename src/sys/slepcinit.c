@@ -312,7 +312,7 @@ PetscErrorCode SlepcInitialize(int *argc,char ***args,const char file[],const ch
 
   SlepcInitializeCalled = PETSC_TRUE;
   SlepcFinalizeCalled   = PETSC_FALSE;
-  PetscCall(PetscInfo(0,"SLEPc successfully started\n"));
+  PetscCall(PetscInfo(NULL,"SLEPc successfully started\n"));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 

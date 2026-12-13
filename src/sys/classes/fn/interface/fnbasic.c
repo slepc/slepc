@@ -476,11 +476,11 @@ PetscErrorCode FNEvaluateFunction(FN fn,PetscScalar x,PetscScalar *y)
   PetscValidHeaderSpecific(fn,FN_CLASSID,1);
   PetscValidType(fn,1);
   PetscAssertPointer(y,3);
-  PetscCall(PetscLogEventBegin(FN_Evaluate,fn,0,0,0));
+  PetscCall(PetscLogEventBegin(FN_Evaluate,fn,NULL,NULL,NULL));
   xf = fn->alpha*x;
   PetscUseTypeMethod(fn,evaluatefunction,xf,&yf);
   *y = fn->beta*yf;
-  PetscCall(PetscLogEventEnd(FN_Evaluate,fn,0,0,0));
+  PetscCall(PetscLogEventEnd(FN_Evaluate,fn,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -512,11 +512,11 @@ PetscErrorCode FNEvaluateDerivative(FN fn,PetscScalar x,PetscScalar *y)
   PetscValidHeaderSpecific(fn,FN_CLASSID,1);
   PetscValidType(fn,1);
   PetscAssertPointer(y,3);
-  PetscCall(PetscLogEventBegin(FN_Evaluate,fn,0,0,0));
+  PetscCall(PetscLogEventBegin(FN_Evaluate,fn,NULL,NULL,NULL));
   xf = fn->alpha*x;
   PetscUseTypeMethod(fn,evaluatederivative,xf,&yf);
   *y = fn->alpha*fn->beta*yf;
-  PetscCall(PetscLogEventEnd(FN_Evaluate,fn,0,0,0));
+  PetscCall(PetscLogEventEnd(FN_Evaluate,fn,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -716,9 +716,9 @@ PetscErrorCode FNEvaluateFunctionMat(FN fn,Mat A,Mat B)
   }
 
   /* evaluate matrix function */
-  PetscCall(PetscLogEventBegin(FN_Evaluate,fn,0,0,0));
+  PetscCall(PetscLogEventBegin(FN_Evaluate,fn,NULL,NULL,NULL));
   PetscCall(FNEvaluateFunctionMat_Private(fn,A,B,PETSC_TRUE));
-  PetscCall(PetscLogEventEnd(FN_Evaluate,fn,0,0,0));
+  PetscCall(PetscLogEventEnd(FN_Evaluate,fn,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -849,9 +849,9 @@ PetscErrorCode FNEvaluateFunctionMatVec(FN fn,Mat A,Vec v)
   PetscCheckTypeName(v,iscuda?VECSEQCUDA:VECSEQ);
   PetscCall(VecGetSize(v,&m));
   PetscCheck(m==n,PetscObjectComm((PetscObject)fn),PETSC_ERR_ARG_SIZ,"Matrix A and vector v must have the same size");
-  PetscCall(PetscLogEventBegin(FN_Evaluate,fn,0,0,0));
+  PetscCall(PetscLogEventBegin(FN_Evaluate,fn,NULL,NULL,NULL));
   PetscCall(FNEvaluateFunctionMatVec_Private(fn,A,v,PETSC_TRUE));
-  PetscCall(PetscLogEventEnd(FN_Evaluate,fn,0,0,0));
+  PetscCall(PetscLogEventEnd(FN_Evaluate,fn,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 

@@ -56,9 +56,9 @@ PetscErrorCode BVSetType(BV bv,BVType type)
   if (bv->n < 0 && bv->N < 0) {
     bv->ops->create = r;
   } else {
-    PetscCall(PetscLogEventBegin(BV_Create,bv,0,0,0));
+    PetscCall(PetscLogEventBegin(BV_Create,bv,NULL,NULL,NULL));
     PetscCall((*r)(bv));
-    PetscCall(PetscLogEventEnd(BV_Create,bv,0,0,0));
+    PetscCall(PetscLogEventEnd(BV_Create,bv,NULL,NULL,NULL));
   }
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -143,9 +143,9 @@ PetscErrorCode BVSetSizes(BV bv,PetscInt n,PetscInt N,PetscInt m)
     PetscCheck(bv->n==ma,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_INCOMP,"Local dimension %" PetscInt_FMT " does not match that of matrix given at BVSetMatrix %" PetscInt_FMT,bv->n,ma);
   }
   if (bv->ops->create) {
-    PetscCall(PetscLogEventBegin(BV_Create,bv,0,0,0));
+    PetscCall(PetscLogEventBegin(BV_Create,bv,NULL,NULL,NULL));
     PetscUseTypeMethod(bv,create);
-    PetscCall(PetscLogEventEnd(BV_Create,bv,0,0,0));
+    PetscCall(PetscLogEventEnd(BV_Create,bv,NULL,NULL,NULL));
     bv->ops->create = NULL;
     bv->defersfo = PETSC_FALSE;
   }
@@ -372,7 +372,7 @@ PetscErrorCode BVResize(BV bv,PetscInt m,PetscBool copy)
   if (bv->m == m) PetscFunctionReturn(PETSC_SUCCESS);
   BVCheckOp(bv,1,resize);
 
-  PetscCall(PetscLogEventBegin(BV_Create,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_Create,bv,NULL,NULL,NULL));
   PetscUseTypeMethod(bv,resize,m,copy);
   PetscCall(VecDestroy(&bv->buffer));
   PetscCall(BVDestroy(&bv->cached));
@@ -404,7 +404,7 @@ PetscErrorCode BVResize(BV bv,PetscInt m,PetscBool copy)
   bv->m = m;
   bv->k = PetscMin(bv->k,m);
   bv->l = PetscMin(bv->l,m);
-  PetscCall(PetscLogEventEnd(BV_Create,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_Create,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -1815,7 +1815,7 @@ PetscErrorCode BVCopy(BV V,BV W)
   PetscCheck(V->k-V->l<=W->m-W->l,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_SIZ,"W has %" PetscInt_FMT " non-leading columns, not enough to store %" PetscInt_FMT " columns",W->m-W->l,V->k-V->l);
   if (V==W || !V->n) PetscFunctionReturn(PETSC_SUCCESS);
 
-  PetscCall(PetscLogEventBegin(BV_Copy,V,W,0,0));
+  PetscCall(PetscLogEventBegin(BV_Copy,V,W,NULL,NULL));
   if (V->indef && V->matrix && V->indef==W->indef && V->matrix==W->matrix) {
     /* copy signature */
     PetscCall(BV_AllocateSignature(W));
@@ -1826,7 +1826,7 @@ PetscErrorCode BVCopy(BV V,BV W)
     PetscCall(VecRestoreArrayRead(V->omega,&vomega));
   }
   PetscUseTypeMethod(V,copy,W);
-  PetscCall(PetscLogEventEnd(BV_Copy,V,W,0,0));
+  PetscCall(PetscLogEventEnd(BV_Copy,V,W,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)W));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -1867,11 +1867,11 @@ PetscErrorCode BVCopyVec(BV V,PetscInt j,Vec w)
   PetscCall(VecGetLocalSize(w,&n));
   PetscCheck(N==V->N && n==V->n,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_INCOMP,"Vec sizes (global %" PetscInt_FMT ", local %" PetscInt_FMT ") do not match BV sizes (global %" PetscInt_FMT ", local %" PetscInt_FMT ")",N,n,V->N,V->n);
 
-  PetscCall(PetscLogEventBegin(BV_Copy,V,w,0,0));
+  PetscCall(PetscLogEventBegin(BV_Copy,V,w,NULL,NULL));
   PetscCall(BVGetColumn(V,j,&z));
   PetscCall(VecCopy(z,w));
   PetscCall(BVRestoreColumn(V,j,&z));
-  PetscCall(PetscLogEventEnd(BV_Copy,V,w,0,0));
+  PetscCall(PetscLogEventEnd(BV_Copy,V,w,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -1901,14 +1901,14 @@ PetscErrorCode BVCopyColumn(BV V,PetscInt j,PetscInt i)
   PetscValidLogicalCollectiveInt(V,i,3);
   if (j==i) PetscFunctionReturn(PETSC_SUCCESS);
 
-  PetscCall(PetscLogEventBegin(BV_Copy,V,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_Copy,V,NULL,NULL,NULL));
   if (V->omega) {
     PetscCall(VecGetArray(V->omega,&omega));
     omega[i] = omega[j];
     PetscCall(VecRestoreArray(V->omega,&omega));
   }
   PetscUseTypeMethod(V,copycolumn,j,i);
-  PetscCall(PetscLogEventEnd(BV_Copy,V,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_Copy,V,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscFunctionReturn(PETSC_SUCCESS);
 }

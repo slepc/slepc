@@ -51,7 +51,7 @@ PetscErrorCode FillMatrix(DM da,Mat A)
   MatStencil     row,col[7];
 
   PetscFunctionBeginUser;
-  PetscCall(DMDAGetInfo(da,0,&mx,&my,&mz,0,0,0,0,0,0,0,0,0));
+  PetscCall(DMDAGetInfo(da,NULL,&mx,&my,&mz,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL));
   PetscCall(DMDAGetCorners(da,&xs,&ys,&zs,&xm,&ym,&zm));
 
   for (k=zs;k<zs+zm;k++) {

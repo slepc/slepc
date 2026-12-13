@@ -106,7 +106,7 @@ PetscErrorCode BVDot(BV X,BV Y,Mat M)
   PetscCheck(X->matrix==Y->matrix,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_WRONGSTATE,"X and Y must have the same inner product matrix");
   if (X->l==X->k || Y->l==Y->k) PetscFunctionReturn(PETSC_SUCCESS);
 
-  PetscCall(PetscLogEventBegin(BV_Dot,X,Y,0,0));
+  PetscCall(PetscLogEventBegin(BV_Dot,X,Y,NULL,NULL));
   if (X->matrix) { /* non-standard inner product */
     /* compute BX first */
     PetscCall(BV_IPMatMultBV(X));
@@ -115,7 +115,7 @@ PetscErrorCode BVDot(BV X,BV Y,Mat M)
       PetscCall(BVDot_Private(X,Y,M));
     } else PetscUseTypeMethod(X->cached,dot,Y,M);
   } else PetscUseTypeMethod(X,dot,Y,M);
-  PetscCall(PetscLogEventEnd(BV_Dot,X,Y,0,0));
+  PetscCall(PetscLogEventEnd(BV_Dot,X,Y,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -164,9 +164,9 @@ PetscErrorCode BVDotVec(BV X,Vec y,PetscScalar m[])
   PetscCall(VecGetLocalSize(y,&n));
   PetscCheck(X->n==n,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_INCOMP,"Mismatching local dimension X %" PetscInt_FMT ", y %" PetscInt_FMT,X->n,n);
 
-  PetscCall(PetscLogEventBegin(BV_DotVec,X,y,0,0));
+  PetscCall(PetscLogEventBegin(BV_DotVec,X,y,NULL,NULL));
   PetscUseTypeMethod(X,dotvec,y,m);
-  PetscCall(PetscLogEventEnd(BV_DotVec,X,y,0,0));
+  PetscCall(PetscLogEventEnd(BV_DotVec,X,y,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -214,10 +214,10 @@ PetscErrorCode BVDotVecBegin(BV X,Vec y,PetscScalar *m)
       sr->reducetype[sr->numopsbegin+i] = PETSC_SR_REDUCE_SUM;
       sr->invecs[sr->numopsbegin+i]     = (void*)X;
     }
-    PetscCall(PetscLogEventBegin(BV_DotVec,X,y,0,0));
+    PetscCall(PetscLogEventBegin(BV_DotVec,X,y,NULL,NULL));
     PetscUseTypeMethod(X,dotvec_local,y,sr->lvalues+sr->numopsbegin);
     sr->numopsbegin += nv;
-    PetscCall(PetscLogEventEnd(BV_DotVec,X,y,0,0));
+    PetscCall(PetscLogEventEnd(BV_DotVec,X,y,NULL,NULL));
   }
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -314,7 +314,7 @@ PetscErrorCode BVDotColumn(BV X,PetscInt j,PetscScalar q[])
   PetscCheck(j>=0,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_OUTOFRANGE,"Index j must be non-negative");
   PetscCheck(j<X->m,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_OUTOFRANGE,"Index j=%" PetscInt_FMT " but BV only has %" PetscInt_FMT " columns",j,X->m);
 
-  PetscCall(PetscLogEventBegin(BV_DotVec,X,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_DotVec,X,NULL,NULL,NULL));
   ksave = X->k;
   X->k = j;
   if (!q && !X->buffer) PetscCall(BVGetBufferVec(X,&X->buffer));
@@ -322,7 +322,7 @@ PetscErrorCode BVDotColumn(BV X,PetscInt j,PetscScalar q[])
   PetscUseTypeMethod(X,dotvec,y,q);
   PetscCall(BVRestoreColumn(X,j,&y));
   X->k = ksave;
-  PetscCall(PetscLogEventEnd(BV_DotVec,X,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_DotVec,X,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -372,10 +372,10 @@ PetscErrorCode BVDotColumnBegin(BV X,PetscInt j,PetscScalar *m)
       sr->reducetype[sr->numopsbegin+i] = PETSC_SR_REDUCE_SUM;
       sr->invecs[sr->numopsbegin+i]     = (void*)X;
     }
-    PetscCall(PetscLogEventBegin(BV_DotVec,X,0,0,0));
+    PetscCall(PetscLogEventBegin(BV_DotVec,X,NULL,NULL,NULL));
     PetscUseTypeMethod(X,dotvec_local,y,sr->lvalues+sr->numopsbegin);
     sr->numopsbegin += nv;
-    PetscCall(PetscLogEventEnd(BV_DotVec,X,0,0,0));
+    PetscCall(PetscLogEventEnd(BV_DotVec,X,NULL,NULL,NULL));
   }
   PetscCall(BVRestoreColumn(X,j,&y));
   X->k = ksave;
@@ -507,9 +507,9 @@ PetscErrorCode BVNorm(BV bv,NormType type,PetscReal *val)
   PetscCheck(type!=NORM_2 && type!=NORM_1_AND_2,PetscObjectComm((PetscObject)bv),PETSC_ERR_SUP,"Requested norm not available");
   PetscCheck(!bv->matrix,PetscObjectComm((PetscObject)bv),PETSC_ERR_SUP,"Matrix norm not available for non-standard inner product");
 
-  PetscCall(PetscLogEventBegin(BV_Norm,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_Norm,bv,NULL,NULL,NULL));
   PetscUseTypeMethod(bv,norm,-1,type,val);
-  PetscCall(PetscLogEventEnd(BV_Norm,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_Norm,bv,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -552,13 +552,13 @@ PetscErrorCode BVNormVec(BV bv,Vec v,NormType type,PetscReal *val)
 
   PetscCheck(type!=NORM_1_AND_2 || bv->matrix,PetscObjectComm((PetscObject)bv),PETSC_ERR_SUP,"Requested norm not available");
 
-  PetscCall(PetscLogEventBegin(BV_NormVec,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_NormVec,bv,NULL,NULL,NULL));
   if (bv->matrix) { /* non-standard inner product */
     PetscCall(VecGetLocalSize(v,&n));
     PetscCheck(bv->n==n,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_INCOMP,"Mismatching local dimension bv %" PetscInt_FMT ", v %" PetscInt_FMT,bv->n,n);
     PetscCall(BVNorm_Private(bv,v,type,val));
   } else PetscCall(VecNorm(v,type,val));
-  PetscCall(PetscLogEventEnd(BV_NormVec,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_NormVec,bv,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -594,13 +594,13 @@ PetscErrorCode BVNormVecBegin(BV bv,Vec v,NormType type,PetscReal *val)
 
   PetscCheck(type!=NORM_1_AND_2 || bv->matrix,PetscObjectComm((PetscObject)bv),PETSC_ERR_SUP,"Requested norm not available");
 
-  PetscCall(PetscLogEventBegin(BV_NormVec,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_NormVec,bv,NULL,NULL,NULL));
   if (bv->matrix) { /* non-standard inner product */
     PetscCall(VecGetLocalSize(v,&n));
     PetscCheck(bv->n==n,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_INCOMP,"Mismatching local dimension bv %" PetscInt_FMT ", v %" PetscInt_FMT,bv->n,n);
     PetscCall(BVNorm_Begin_Private(bv,v,type,val));
   } else PetscCall(VecNormBegin(v,type,val));
-  PetscCall(PetscLogEventEnd(BV_NormVec,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_NormVec,bv,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -674,13 +674,13 @@ PetscErrorCode BVNormColumn(BV bv,PetscInt j,NormType type,PetscReal *val)
   PetscCheck(j>=0 && j<bv->m,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_OUTOFRANGE,"Argument j has wrong value %" PetscInt_FMT ", the number of columns is %" PetscInt_FMT,j,bv->m);
   PetscCheck(type!=NORM_1_AND_2 || bv->matrix,PetscObjectComm((PetscObject)bv),PETSC_ERR_SUP,"Requested norm not available");
 
-  PetscCall(PetscLogEventBegin(BV_NormVec,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_NormVec,bv,NULL,NULL,NULL));
   if (bv->matrix) { /* non-standard inner product */
     PetscCall(BVGetColumn(bv,j,&z));
     PetscCall(BVNorm_Private(bv,z,type,val));
     PetscCall(BVRestoreColumn(bv,j,&z));
   } else PetscUseTypeMethod(bv,norm,j,type,val);
-  PetscCall(PetscLogEventEnd(BV_NormVec,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_NormVec,bv,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -718,7 +718,7 @@ PetscErrorCode BVNormColumnBegin(BV bv,PetscInt j,NormType type,PetscReal *val)
   PetscCheck(j>=0 && j<bv->m,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_OUTOFRANGE,"Argument j has wrong value %" PetscInt_FMT ", the number of columns is %" PetscInt_FMT,j,bv->m);
   PetscCheck(type!=NORM_1_AND_2 || bv->matrix,PetscObjectComm((PetscObject)bv),PETSC_ERR_SUP,"Requested norm not available");
 
-  PetscCall(PetscLogEventBegin(BV_NormVec,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_NormVec,bv,NULL,NULL,NULL));
   PetscCall(BVGetColumn(bv,j,&z));
   if (bv->matrix) PetscCall(BVNorm_Begin_Private(bv,z,type,val)); /* non-standard inner product */
   else if (bv->ops->norm_begin) PetscUseTypeMethod(bv,norm_begin,j,type,val);
@@ -736,7 +736,7 @@ PetscErrorCode BVNormColumnBegin(BV bv,PetscInt j,NormType type,PetscReal *val)
     sr->lvalues[sr->numopsbegin++] = lresult;
   }
   PetscCall(BVRestoreColumn(bv,j,&z));
-  PetscCall(PetscLogEventEnd(BV_NormVec,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_NormVec,bv,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -836,14 +836,14 @@ PetscErrorCode BVNormalize(BV bv,PetscScalar eigi[])
   PetscValidType(bv,1);
   BVCheckSizes(bv,1);
 
-  PetscCall(PetscLogEventBegin(BV_Normalize,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_Normalize,bv,NULL,NULL,NULL));
   if (bv->matrix && !eigi) {
     for (i=bv->l;i<bv->k;i++) {
       PetscCall(BVNormColumn(bv,i,NORM_2,&norm));
       PetscCall(BVScaleColumn(bv,i,1.0/norm));
     }
   } else PetscTryTypeMethod(bv,normalize,eigi);
-  PetscCall(PetscLogEventEnd(BV_Normalize,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_Normalize,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -1121,7 +1121,7 @@ PetscErrorCode BVMatProject(BV X,Mat A,BV Y,Mat M)
   PetscCheck(n>=X->k,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_SIZ,"Matrix M has %" PetscInt_FMT " columns, should have at least %" PetscInt_FMT,n,X->k);
   PetscCheck(X->n==Y->n,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_INCOMP,"Mismatching local dimension X %" PetscInt_FMT ", Y %" PetscInt_FMT,X->n,Y->n);
 
-  PetscCall(PetscLogEventBegin(BV_MatProject,X,A,Y,0));
+  PetscCall(PetscLogEventBegin(BV_MatProject,X,A,Y,NULL));
   /* temporarily set standard inner product */
   Xmatrix = X->matrix;
   Ymatrix = Y->matrix;
@@ -1152,7 +1152,7 @@ PetscErrorCode BVMatProject(BV X,Mat A,BV Y,Mat M)
   }
 
   PetscCall(MatDenseRestoreArray(M,&marray));
-  PetscCall(PetscLogEventEnd(BV_MatProject,X,A,Y,0));
+  PetscCall(PetscLogEventEnd(BV_MatProject,X,A,Y,NULL));
   /* restore non-standard inner product */
   X->matrix = Xmatrix;
   Y->matrix = Ymatrix;
