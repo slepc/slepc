@@ -154,7 +154,7 @@ pause-for-approval:
     paths:
     - arch-*/lib/slepc/conf/*.log
     - arch-*/lib/slepc/conf/slepc*
-    - arch-*/lib/pkgconfig/slepc.pc
+    - arch-*/lib/pkgconfig/*.pc
     - arch-*/tests/test_*_tap.log
     - arch-*/tests/test_*_err.log
     expire_in: 4 days
@@ -291,7 +291,7 @@ gnu-lint:
     paths:
     - arch-*/lib/slepc/conf/*.log
     - arch-*/lib/slepc/conf/slepc*
-    - arch-*/lib/pkgconfig/slepc.pc
+    - arch-*/lib/pkgconfig/*.pc
     - arch-*/tests/testresults.xml
     - arch-*/tests/test_*_tap.log
     - arch-*/tests/test_*_err.log
@@ -437,7 +437,7 @@ gnu-lint:
     paths:
     - arch-*/lib/slepc/conf/*.log
     - arch-*/lib/slepc/conf/slepc*
-    - arch-*/lib/pkgconfig/slepc.pc
+    - arch-*/lib/pkgconfig/*.pc
     - arch-*/tests/testresults.xml
     - arch-*/tests/test_*_tap.log
     - arch-*/tests/test_*_err.log
@@ -455,7 +455,7 @@ gnu-lint:
     paths:
     - installed-arch-*/lib/slepc/conf/*.log
     - installed-arch-*/lib/slepc/conf/slepc*
-    - installed-arch-*/lib/pkgconfig/slepc.pc
+    - installed-arch-*/lib/pkgconfig/*.pc
     - installed-arch-*/tests/testresults.xml
     - installed-arch-*/tests/test_*_tap.log
     - installed-arch-*/tests/test_*_err.log
@@ -470,7 +470,7 @@ gnu-lint:
     paths:
     - arch-*/lib/slepc/conf/*.log
     - arch-*/lib/slepc/conf/slepc*
-    - arch-*/lib/pkgconfig/slepc.pc
+    - arch-*/lib/pkgconfig/*.pc
     - arch-*/tests/test_*_tap.log
     - arch-*/tests/test_*_err.log
     - slepcLintPatches/*
