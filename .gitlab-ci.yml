@@ -154,7 +154,7 @@ pause-for-approval:
     paths:
     - arch-*/lib/slepc/conf/*.log
     - arch-*/lib/slepc/conf/slepc*
-    - arch-*/lib/pkgconfig/slepc.pc
+    - arch-*/lib/pkgconfig/*.pc
     - arch-*/tests/test_*_tap.log
     - arch-*/tests/test_*_err.log
     expire_in: 4 days
@@ -291,7 +291,7 @@ gnu-lint:
     paths:
     - arch-*/lib/slepc/conf/*.log
     - arch-*/lib/slepc/conf/slepc*
-    - arch-*/lib/pkgconfig/slepc.pc
+    - arch-*/lib/pkgconfig/*.pc
     - arch-*/tests/testresults.xml
     - arch-*/tests/test_*_tap.log
     - arch-*/tests/test_*_err.log
@@ -409,11 +409,17 @@ gnu-lint:
     - date
 
 .mswin_test:
+  variables:
+    GIT_CONFIG_COUNT: "2"
+    GIT_CONFIG_KEY_0: "core.autocrlf"
+    GIT_CONFIG_VALUE_0: "false"
+    GIT_CONFIG_KEY_1: "safe.directory"
+    GIT_CONFIG_VALUE_1: "*"
   before_script:
     - date
     - hostname
-    - uname -a
-    - nproc
+    - Get-ComputerInfo -Property OsName, OsVersion
+    - echo $env:NUMBER_OF_PROCESSORS
   after_script:
     - date
 
@@ -431,7 +437,7 @@ gnu-lint:
     paths:
     - arch-*/lib/slepc/conf/*.log
     - arch-*/lib/slepc/conf/slepc*
-    - arch-*/lib/pkgconfig/slepc.pc
+    - arch-*/lib/pkgconfig/*.pc
     - arch-*/tests/testresults.xml
     - arch-*/tests/test_*_tap.log
     - arch-*/tests/test_*_err.log
@@ -449,7 +455,7 @@ gnu-lint:
     paths:
     - installed-arch-*/lib/slepc/conf/*.log
     - installed-arch-*/lib/slepc/conf/slepc*
-    - installed-arch-*/lib/pkgconfig/slepc.pc
+    - installed-arch-*/lib/pkgconfig/*.pc
     - installed-arch-*/tests/testresults.xml
     - installed-arch-*/tests/test_*_tap.log
     - installed-arch-*/tests/test_*_err.log
@@ -464,7 +470,7 @@ gnu-lint:
     paths:
     - arch-*/lib/slepc/conf/*.log
     - arch-*/lib/slepc/conf/slepc*
-    - arch-*/lib/pkgconfig/slepc.pc
+    - arch-*/lib/pkgconfig/*.pc
     - arch-*/tests/test_*_tap.log
     - arch-*/tests/test_*_err.log
     - slepcLintPatches/*
@@ -1086,6 +1092,230 @@ macos-clang-complex:
   variables:
     PETSC_CONFIG_OPTS: --with-scalar-type=complex
     SLEPC_CONFIG_OPTS: --DATAFILESPATH=replace_dfp
+
+#
+# Tests on Windows using GitLab Cloud Runners
+#
+
+.mswin_stage23_scripts:
+  script:
+    # Create run_setup_petsc.sh
+    - |
+      $BashScript = @'
+      set -e
+      exec < /dev/null
+
+      # Setup environment variables
+      export SLEPC_DIR=$PWD
+
+      # General information prints
+      printf "PATH:%s\n" "$PATH"
+      printf "EXTRA_OPTIONS:%s %s\n" "$EXTRA_OPTIONS" "$BASE_EXTRA_OPTIONS"
+      printf "PETSC_CONFIG_OPTS:%s\n" "${PETSC_CONFIG_OPTS}"
+      printf "SLEPC_CONFIG_OPTS:%s\n" "${SLEPC_CONFIG_OPTS/replace_dfp/${SLEPC_DIR}/../slepcdatafiles}"
+      if [ ! -z ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME+x} ]; then printf "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:%s\n" "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"; fi
+
+      echo -e "section_start:`date +%s`:build_petsc\r\e[0KPETSc configure and make"
+
+      cd ..
+      $SLEPC_DIR/lib/slepc/bin/maint/setup-petsc.sh
+      cd petsc
+
+      export PETSC_DIR=$PWD; export PETSC_ARCH=arch-$CI_JOB_NAME; export INSTALL_DIR=/opt/petsc-install
+
+      bash -c "${PYTHON} ./configure --prefix=$INSTALL_DIR --with-debugging=0 --with-strict-petscerrorcode --COPTFLAGS='-O -g' --CXXOPTFLAGS='-O -g' --FOPTFLAGS='-O -g' --CUDAOPTFLAGS='-O3' --HIPOPTFLAGS='-O2' ${PETSC_CONFIG_OPTS} ${PETSC_COVERAGE_OPTS}"
+      make CFLAGS="${MAKE_CFLAGS}" CXXFLAGS="${MAKE_CXXFLAGS}" FFLAGS="${MAKE_FFLAGS}" CUDAFLAGS="${MAKE_CUDAFLAGS}" HIPFLAGS="${MAKE_HIPFLAGS}"
+
+      make install-lib
+      export PATH="$INSTALL_DIR/lib:$INSTALL_DIR/bin:$PATH"
+      make PETSC_DIR=$INSTALL_DIR PETSC_ARCH="" check
+      mv "$INSTALL_DIR" "$SLEPC_DIR/petsc-install"
+
+      echo -e "section_end:`date +%s`:build_petsc\r\e[0K"
+      '@
+
+      $TargetFile = "$PWD\run_setup_petsc.sh"
+      [IO.File]::WriteAllText($TargetFile, $BashScript.Replace("`r`n", "`n"))
+      if (Test-Path $TargetFile) { Write-Output "Script created successfully at $TargetFile" }
+
+    # Create run_slepc_setup_and_tests.sh
+    - |
+      $BashScript = @'
+      set -e
+      exec < /dev/null
+
+      # Setup environment variables
+      export SLEPC_DIR=$PWD
+
+      # General information prints
+      printf "PATH:%s\n" "$PATH"
+      printf "EXTRA_OPTIONS:%s %s\n" "$EXTRA_OPTIONS" "$BASE_EXTRA_OPTIONS"
+      printf "PETSC_CONFIG_OPTS:%s\n" "${PETSC_CONFIG_OPTS}"
+      printf "SLEPC_CONFIG_OPTS:%s\n" "${SLEPC_CONFIG_OPTS/replace_dfp/${SLEPC_DIR}/../slepcdatafiles}"
+      printf "TEST_SEARCH:%s\n" "${TEST_SEARCH}"
+      if [ ! -z ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME+x} ]; then printf "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:%s\n" "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"; fi
+
+      cd ..
+      if [ ! -d slepcdatafiles ]; then git clone -q https://gitlab.com/slepc/datafiles.git slepcdatafiles; else cd slepcdatafiles; git pull -q; fi
+      cd $SLEPC_DIR
+
+      echo -e "section_start:`date +%s`:build_slepc\r\e[0KSLEPc configure and make"
+
+      mkdir -p /opt
+      mv "$SLEPC_DIR/petsc-install" /opt/petsc-install
+      export PETSC_DIR=/opt/petsc-install; unset PETSC_ARCH
+      export PATH="$PETSC_DIR/lib:$PETSC_DIR/bin:$PATH"
+
+      bash -c "${PYTHON} ./configure ${SLEPC_CONFIG_OPTS/replace_dfp/${SLEPC_DIR}/../slepcdatafiles}"
+      export PATH="$(echo "$SLEPC_DIR"/installed-arch-*/lib):$PATH"
+      make CFLAGS="${MAKE_CFLAGS}" CXXFLAGS="${MAKE_CXXFLAGS}" FFLAGS="${MAKE_FFLAGS}" CUDAFLAGS="${MAKE_CUDAFLAGS}" HIPFLAGS="${MAKE_HIPFLAGS}"
+      make CFLAGS="${MAKE_CFLAGS}" CXXFLAGS="${MAKE_CXXFLAGS}" FFLAGS="${MAKE_FFLAGS}" CUDAFLAGS="${MAKE_CUDAFLAGS}" HIPFLAGS="${MAKE_HIPFLAGS}" EXTRA_OPTIONS="${EXTRA_OPTIONS} ${BASE_EXTRA_OPTIONS}" check
+
+      echo -e "section_end:`date +%s`:build_slepc\r\e[0K"
+
+      echo -e "section_start:`date +%s`:tests_slepc\r\e[0KSLEPc test suite"
+      if [ -z ${DISABLE_TESTS+x} ]; then
+        make cleantest
+        make CFLAGS="${MAKE_CFLAGS}" CXXFLAGS="${MAKE_CXXFLAGS}" FFLAGS="${MAKE_FFLAGS}" CUDAFLAGS="${MAKE_CUDAFLAGS}" HIPFLAGS="${MAKE_HIPFLAGS}" EXTRA_OPTIONS="${EXTRA_OPTIONS} ${BASE_EXTRA_OPTIONS}" allgtests-tap TIMEOUT=${TIMEOUT} ${TEST_OPTS} gmakesearch="${TEST_SEARCH}" showreport="-s"
+      fi
+      echo -e "section_end:`date +%s`:tests_slepc\r\e[0K"
+      '@
+
+      $TargetFile = "$PWD\run_slepc_setup_and_tests.sh"
+      [IO.File]::WriteAllText($TargetFile, $BashScript.Replace("`r`n", "`n"))
+      if (Test-Path $TargetFile) { Write-Output "Script created successfully at $TargetFile" }
+
+
+.mswin_mingw_test:
+  extends:
+    - .mswin_test
+  tags:
+    - saas-windows-medium-amd64
+  variables:
+    PETSC_CONFIG_OPTS: --with-mpiexec='/C/Program\ Files/Microsoft\ MPI/Bin/mpiexec' --with-shared-libraries=0
+    SLEPC_CONFIG_OPTS: --DATAFILESPATH=replace_dfp
+    PYTHON: /usr/bin/python
+    MINGW_PACKAGE_PREFIX: mingw-w64-ucrt-x86_64
+    MSYSTEM: UCRT64
+  before_script:
+    - !reference [.mswin_test, before_script]
+    # MS-MPI Installation
+    - curl.exe -A "SLEPc-CI-Pipeline/1.0 (GitLab Windows Runner)" -sSLf --retry 5 --retry-delay 5 --retry-connrefused "https://github.com/microsoft/Microsoft-MPI/releases/download/v10.1.1/msmpisetup.exe" -o msmpisetup.exe
+    - Start-Process -Wait -FilePath ".\msmpisetup.exe" -ArgumentList "-unattend" -NoNewWindow
+    - curl.exe -A "SLEPc-CI-Pipeline/1.0 (GitLab Windows Runner)" -sSLf --retry 5 --retry-delay 5 --retry-connrefused "https://github.com/microsoft/Microsoft-MPI/releases/download/v10.1.1/msmpisdk.msi" -o msmpisdk.msi
+    - Start-Process -Wait -FilePath msiexec -ArgumentList "/i", "msmpisdk.msi", "/quiet", "/norestart" -NoNewWindow
+    # MSYS2 Installation
+    - choco install msys2 -y --params="/InstallDir:C:\msys64"
+    - $env:PATH = "C:\msys64\ucrt64\bin;C:\msys64\usr\bin;C:\Program Files\Microsoft MPI\Bin;$env:PATH"
+    # MSYS2 Packages
+    - pacman -Sy --needed --noconfirm autoconf automake-wrapper bison bsdcpio make git ${MINGW_PACKAGE_PREFIX}-toolchain patch python flex pkg-config pkgfile tar unzip ${MINGW_PACKAGE_PREFIX}-cmake ${MINGW_PACKAGE_PREFIX}-msmpi ${MINGW_PACKAGE_PREFIX}-openblas
+    # Sanity Check: Verify MS-MPI, MSYS2, and required tools are in PATH
+    - Get-Command -ErrorAction Stop C:\msys64\usr\bin\python.exe, make, gcc, mpiexec, git, bash | Format-Table Name, Source
+
+.mswin_cygwin_test:
+  extends:
+    - .mswin_test
+  tags:
+    - saas-windows-medium-amd64
+  variables:
+    PETSC_CONFIG_OPTS: --with-fc=0
+    SLEPC_CONFIG_OPTS: --DATAFILESPATH=replace_dfp
+    PYTHON: python3
+  before_script:
+    - !reference [.mswin_test, before_script]
+    # Cygwin Installation with needed components
+    - $env:CYGWIN = "winsymlinks:native"
+    - choco install cygwin cyg-get -y --params="/InstallDir:C:\cygwin64 /NoStartMenu"
+    - cyg-get python3 make gcc-core gcc-g++ liblapack-devel openmpi libopenmpi-devel libhwloc-devel libevent-devel zlib-devel git
+    - $env:PATH = "C:\cygwin64\bin;C:\cygwin64\lib\lapack;$env:PATH"
+    # Sanity Check: Verify Cygwin tools are in PATH
+    - Get-Command -ErrorAction Stop python3, make, gcc, mpiexec, git, bash | Format-Table Name, Source
+
+
+mswin-mingw-real-setup:
+  extends:
+    - .stage-3-sched
+    - .mswin_mingw_test
+  script:
+    - !reference [.mswin_stage23_scripts, script]
+    - $null | bash.exe -x run_setup_petsc.sh
+  artifacts:
+    when: on_success
+    reports: null
+    paths:
+      - petsc-install/
+    expire_in: 1 day
+
+mswin-mingw-real-1:
+  extends:
+    - .stage-3-sched
+    - .mswin_mingw_test
+    - .install_test
+  needs:
+    - mswin-mingw-real-setup
+  dependencies: null
+  variables:
+    TEST_SEARCH: "sys_% eps_%"
+  script:
+    - !reference [.mswin_stage23_scripts, script]
+    - $null | bash.exe -x run_slepc_setup_and_tests.sh
+
+mswin-mingw-real-2:
+  extends:
+    - .stage-3-sched
+    - .mswin_mingw_test
+    - .install_test
+  needs:
+    - mswin-mingw-real-setup
+  dependencies: null
+  variables:
+    TEST_SEARCH: "svd_% pep_% nep_% mfn_% lme_%"
+  script:
+    - !reference [.mswin_stage23_scripts, script]
+    - $null | bash.exe -x run_slepc_setup_and_tests.sh
+
+
+mswin-cygwin-real-setup:
+  extends:
+    - .stage-3-sched
+    - .mswin_cygwin_test
+  script:
+    - !reference [.mswin_stage23_scripts, script]
+    - $null | bash.exe -x run_setup_petsc.sh
+  artifacts:
+    when: on_success
+    reports: null
+    paths:
+      - petsc-install/
+    expire_in: 1 day
+
+mswin-cygwin-real-1:
+  extends:
+    - .stage-3-sched
+    - .mswin_cygwin_test
+    - .install_test
+  needs:
+    - mswin-cygwin-real-setup
+  dependencies: null
+  variables:
+    TEST_SEARCH: "sys_% eps_%"
+  script:
+    - !reference [.mswin_stage23_scripts, script]
+    - $null | bash.exe -x run_slepc_setup_and_tests.sh
+
+mswin-cygwin-real-2:
+  extends:
+    - .stage-3-sched
+    - .mswin_cygwin_test
+    - .install_test
+  needs:
+    - mswin-cygwin-real-setup
+  dependencies: null
+  variables:
+    TEST_SEARCH: "svd_% pep_% nep_% mfn_% lme_%"
+  script:
+    - !reference [.mswin_stage23_scripts, script]
+    - $null | bash.exe -x run_slepc_setup_and_tests.sh
 
 #
 # Stage-4
