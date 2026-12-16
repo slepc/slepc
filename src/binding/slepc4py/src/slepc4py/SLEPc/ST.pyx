@@ -746,7 +746,7 @@ cdef class ST(Object):
             CHKERR(STGetSplitPreconditionerTerm(self.st, k, &mat))
             A = Mat(); A.mat = mat; CHKERR(PetscINCREF(A.obj))
             operators.append(A)
-        return tuple(operators, cstructure)
+        return (operators, cstructure)
 
     #
 
