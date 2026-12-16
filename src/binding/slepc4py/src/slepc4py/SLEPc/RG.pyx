@@ -30,8 +30,8 @@ class RGQuadRule(object):
     --------
     slepc.RGQuadRule
     """
-    TRAPEZOIDAL = EPS_CISS_QUADRULE_TRAPEZOIDAL
-    CHEBYSHEV   = EPS_CISS_QUADRULE_CHEBYSHEV
+    TRAPEZOIDAL = RG_QUADRULE_TRAPEZOIDAL
+    CHEBYSHEV   = RG_QUADRULE_CHEBYSHEV
 
 # -----------------------------------------------------------------------------
 
