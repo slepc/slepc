@@ -188,7 +188,7 @@ cdef class LME(Object):
         CHKERR(LMEGetType(self.lme, &lme_type))
         return bytes2str(lme_type)
 
-    def setProblemType(self, lme_problem_type: ProblemType | str) -> None:
+    def setProblemType(self, lme_problem_type: ProblemType) -> None:
         """
         Set the LME problem type of this object.
 
