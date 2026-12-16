@@ -2971,7 +2971,7 @@ cdef class PEP(Object):
 
     property problem_type:
         """The type of the eigenvalue problem."""
-        def __get__(self) -> PEPProblemType:
+        def __get__(self) -> ProblemType:
             return self.getProblemType()
 
         def __set__(self, value):
@@ -2979,7 +2979,7 @@ cdef class PEP(Object):
 
     property which:
         """The portion of the spectrum to be sought."""
-        def __get__(self) -> PEPWhich:
+        def __get__(self) -> Which:
             return self.getWhichEigenpairs()
 
         def __set__(self, value):
@@ -2995,7 +2995,7 @@ cdef class PEP(Object):
 
     property extract:
         """The type of extraction technique to be employed."""
-        def __get__(self) -> PEPExtract:
+        def __get__(self) -> Extract:
             return self.getExtract()
 
         def __set__(self, value):

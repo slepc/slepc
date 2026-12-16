@@ -1207,7 +1207,7 @@ cdef class DS(Object):
 
     property state:
         """The state of the DS object."""
-        def __get__(self) -> DSStateType:
+        def __get__(self) -> StateType:
             return self.getState()
 
         def __set__(self, value):
@@ -1215,7 +1215,7 @@ cdef class DS(Object):
 
     property parallel:
         """The mode of operation in parallel runs."""
-        def __get__(self) -> DSParallelType:
+        def __get__(self) -> ParallelType:
             return self.getParallel()
 
         def __set__(self, value):
