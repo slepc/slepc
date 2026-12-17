@@ -21,6 +21,9 @@ if [ ! -d petsc ]; then
 fi
 
 cd petsc
+if [ -f .git/MERGE_HEAD ]; then
+  git merge --abort
+fi
 git clean ${GIT_CLEAN_FLAGS}
 
 for i in $(seq 5); do
