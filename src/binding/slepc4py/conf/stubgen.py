@@ -445,6 +445,19 @@ from mpi4py.MPI import (
     Op,
 )
 
+import petsc4py
+
+from petsc4py.PETSc import (
+    Object,
+    Comm,
+    NormType,
+    Random,
+    Viewer,
+    Vec,
+    Mat,
+    KSP,
+)
+
 from petsc4py.typing import (
     Scalar,
     ArrayBool,

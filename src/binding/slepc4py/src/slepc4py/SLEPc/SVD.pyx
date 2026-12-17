@@ -1982,7 +1982,7 @@ cdef class SVD(Object):
 
     property problem_type:
         """The type of the eigenvalue problem."""
-        def __get__(self) -> SVDProblemType:
+        def __get__(self) -> ProblemType:
             return self.getProblemType()
 
         def __set__(self, value):
@@ -1998,7 +1998,7 @@ cdef class SVD(Object):
 
     property which:
         """The portion of the spectrum to be sought."""
-        def __get__(self) -> SVDWhich:
+        def __get__(self) -> Which:
             return self.getWhichSingularTriplets()
 
         def __set__(self, value):

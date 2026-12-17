@@ -3030,7 +3030,7 @@ cdef class NEP(Object):
 
     property problem_type:
         """The problem type from the NEP object."""
-        def __get__(self) -> NEPProblemType:
+        def __get__(self) -> ProblemType:
             return self.getProblemType()
 
         def __set__(self, value):
@@ -3038,7 +3038,7 @@ cdef class NEP(Object):
 
     property which:
         """The portion of the spectrum to be sought."""
-        def __get__(self) -> NEPWhich:
+        def __get__(self) -> Which:
             return self.getWhichEigenpairs()
 
         def __set__(self, value):
