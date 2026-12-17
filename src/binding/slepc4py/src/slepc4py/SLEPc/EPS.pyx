@@ -4389,7 +4389,7 @@ cdef class EPS(Object):
     #
     property problem_type:
         """The type of the eigenvalue problem."""
-        def __get__(self) -> EPSProblemType:
+        def __get__(self) -> ProblemType:
             return self.getProblemType()
 
         def __set__(self, value):
@@ -4397,7 +4397,7 @@ cdef class EPS(Object):
 
     property extraction:
         """The type of extraction technique to be employed."""
-        def __get__(self) -> EPSExtraction:
+        def __get__(self) -> Extraction:
             return self.getExtraction()
 
         def __set__(self, value):
@@ -4405,7 +4405,7 @@ cdef class EPS(Object):
 
     property which:
         """The portion of the spectrum to be sought."""
-        def __get__(self) -> EPSWhich:
+        def __get__(self) -> Which:
             return self.getWhichEigenpairs()
 
         def __set__(self, value):

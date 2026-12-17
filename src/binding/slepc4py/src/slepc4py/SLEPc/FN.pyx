@@ -809,7 +809,7 @@ cdef class FN(Object):
 
     property parallel:
         """The mode of operation in parallel runs."""
-        def __get__(self) -> FNParallelType:
+        def __get__(self) -> ParallelType:
             return self.getParallel()
 
         def __set__(self, value):

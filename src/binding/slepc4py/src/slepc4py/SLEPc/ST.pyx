@@ -746,7 +746,7 @@ cdef class ST(Object):
             CHKERR(STGetSplitPreconditionerTerm(self.st, k, &mat))
             A = Mat(); A.mat = mat; CHKERR(PetscINCREF(A.obj))
             operators.append(A)
-        return tuple(operators, cstructure)
+        return (operators, cstructure)
 
     #
 
@@ -1207,7 +1207,7 @@ cdef class ST(Object):
 
     property mat_mode:
         """How the transformed matrices are being stored in the ST."""
-        def __get__(self) -> STMatMode:
+        def __get__(self) -> MatMode:
             return self.getMatMode()
 
         def __set__(self, value):
@@ -1215,7 +1215,7 @@ cdef class ST(Object):
 
     property mat_structure:
         """Relation of the sparsity pattern of all ST matrices."""
-        def __get__(self) -> MatStructure:
+        def __get__(self) -> petsc4py.PETSc.Mat.Structure:
             return self.getMatStructure()
 
         def __set__(self, value):
