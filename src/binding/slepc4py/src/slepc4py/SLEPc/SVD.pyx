@@ -400,7 +400,7 @@ cdef class SVD(Object):
         """
         CHKERR(SVDSetFromOptions(self.svd))
 
-    def getProblemType(self) -> ProblemType:
+    def getProblemType(self) -> ProblemType | None:
         """
         Get the problem type from the SVD object.
 
@@ -417,7 +417,7 @@ cdef class SVD(Object):
         """
         cdef SlepcSVDProblemType val = SVD_STANDARD
         CHKERR(SVDGetProblemType(self.svd, &val))
-        return val
+        return self.ProblemType(<int>val) if val else None
 
     def setProblemType(self, problem_type: ProblemType) -> None:
         """
@@ -546,7 +546,7 @@ cdef class SVD(Object):
         """
         cdef SlepcSVDWhich val = SVD_LARGEST
         CHKERR(SVDGetWhichSingularTriplets(self.svd, &val))
-        return val
+        return self.Which(<int>val)
 
     def setWhichSingularTriplets(self, which: Which) -> None:
         """
@@ -679,7 +679,7 @@ cdef class SVD(Object):
         if max_it is not None: ival = asInt(max_it)
         CHKERR(SVDSetTolerances(self.svd, rval, ival))
 
-    def getConvergenceTest(self) -> Conv:
+    def getConvergenceTest(self) -> Conv | None:
         """
         Get the method used to compute the error estimate used in the convergence test.
 
@@ -697,7 +697,7 @@ cdef class SVD(Object):
         """
         cdef SlepcSVDConv conv = SVD_CONV_REL
         CHKERR(SVDGetConvergenceTest(self.svd, &conv))
-        return conv
+        return self.Conv(<int>conv) if conv != <SlepcSVDConv>-1 else None
 
     def setConvergenceTest(self, conv: Conv) -> None:
         """
@@ -1251,7 +1251,7 @@ cdef class SVD(Object):
         """
         cdef SlepcSVDConvergedReason val = SVD_CONVERGED_ITERATING
         CHKERR(SVDGetConvergedReason(self.svd, &val))
-        return val
+        return self.ConvergedReason(<int>val)
 
     def getConverged(self) -> int:
         """
@@ -1806,7 +1806,7 @@ cdef class SVD(Object):
         """
         cdef SlepcSVDTRLanczosGBidiag val = SVD_TRLANCZOS_GBIDIAG_LOWER
         CHKERR(SVDTRLanczosGetGBidiag(self.svd, &val))
-        return val
+        return self.TRLanczosGBidiag(<int>val)
 
     def setTRLanczosRestart(self, keep: float) -> None:
         """
@@ -1982,7 +1982,7 @@ cdef class SVD(Object):
 
     property problem_type:
         """The type of the eigenvalue problem."""
-        def __get__(self) -> ProblemType:
+        def __get__(self) -> ProblemType | None:
             return self.getProblemType()
 
         def __set__(self, value):

@@ -625,7 +625,7 @@ cdef class MFN(Object):
         """
         cdef SlepcMFNConvergedReason val = MFN_CONVERGED_ITERATING
         CHKERR(MFNGetConvergedReason(self.mfn, &val))
-        return val
+        return self.ConvergedReason(<int>val)
 
     def setErrorIfNotConverged(self, flg: bool = True) -> None:
         """

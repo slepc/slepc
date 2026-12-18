@@ -431,7 +431,7 @@ cdef class DS(Object):
         """
         cdef SlepcDSStateType val = DS_STATE_RAW
         CHKERR(DSGetState(self.ds, &val))
-        return val
+        return self.StateType(<int>val)
 
     def setParallel(self, pmode: ParallelType) -> None:
         """
@@ -468,7 +468,7 @@ cdef class DS(Object):
         """
         cdef SlepcDSParallelType val = DS_PARALLEL_REDUNDANT
         CHKERR(DSGetParallel(self.ds, &val))
-        return val
+        return self.ParallelType(<int>val)
 
     def setDimensions(self, n: int | None = None, l: int | None = None, k: int | None = None) -> None:
         """

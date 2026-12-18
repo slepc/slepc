@@ -705,7 +705,7 @@ cdef class BV(Object):
         cdef SlepcBVOrthogBlockType val3 = BV_ORTHOG_BLOCK_GS
         cdef PetscReal rval = PETSC_DEFAULT
         CHKERR(BVGetOrthogonalization(self.bv, &val1, &val2, &rval, &val3))
-        return (val1, val2, toReal(rval), val3)
+        return (self.OrthogType(<int>val1), self.OrthogRefineType(<int>val2), toReal(rval), self.OrthogBlockType(<int>val3))
 
     def setOrthogonalization(
         self,
@@ -780,7 +780,7 @@ cdef class BV(Object):
         """
         cdef SlepcBVMatMultType val = BV_MATMULT_MAT
         CHKERR(BVGetMatMultMethod(self.bv, &val))
-        return val
+        return self.MatMultType(<int>val)
 
     def setMatMultMethod(self, method: MatMultType) -> None:
         """

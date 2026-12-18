@@ -600,7 +600,7 @@ cdef class EPS(Object):
 
     #
 
-    def getProblemType(self) -> ProblemType:
+    def getProblemType(self) -> ProblemType | None:
         """
         Get the problem type from the EPS object.
 
@@ -617,7 +617,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSProblemType val = EPS_NHEP
         CHKERR(EPSGetProblemType(self.eps, &val))
-        return val
+        return self.ProblemType(<int>val) if val else None
 
     def setProblemType(self, problem_type: ProblemType) -> None:
         """
@@ -763,7 +763,7 @@ cdef class EPS(Object):
         cdef PetscInt ival = 0
         cdef PetscReal rval = 0
         CHKERR(EPSGetBalance(self.eps, &val, &ival, &rval))
-        return (val, toInt(ival), toReal(rval))
+        return (self.Balance(<int>val), toInt(ival), toReal(rval))
 
     def setBalance(
         self,
@@ -832,7 +832,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSExtraction val = EPS_RITZ
         CHKERR(EPSGetExtraction(self.eps, &val))
-        return val
+        return self.Extraction(<int>val)
 
     def setExtraction(self, extraction: Extraction) -> None:
         """
@@ -862,7 +862,7 @@ cdef class EPS(Object):
         cdef SlepcEPSExtraction val = extraction
         CHKERR(EPSSetExtraction(self.eps, val))
 
-    def getWhichEigenpairs(self) -> Which:
+    def getWhichEigenpairs(self) -> Which | None:
         """
         Get which portion of the spectrum is to be sought.
 
@@ -879,7 +879,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSWhich val = EPS_LARGEST_MAGNITUDE
         CHKERR(EPSGetWhichEigenpairs(self.eps, &val))
-        return val
+        return self.Which(<int>val) if val else None
 
     def setWhichEigenpairs(self, which: Which) -> None:
         """
@@ -1242,7 +1242,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSConv conv = EPS_CONV_REL
         CHKERR(EPSGetConvergenceTest(self.eps, &conv))
-        return conv
+        return self.Conv(<int>conv)
 
     def setConvergenceTest(self, conv: Conv) -> None:
         """
@@ -2154,7 +2154,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSConvergedReason val = EPS_CONVERGED_ITERATING
         CHKERR(EPSGetConvergedReason(self.eps, &val))
-        return val
+        return self.ConvergedReason(<int>val)
 
     def getConverged(self) -> int:
         """
@@ -2584,7 +2584,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSPowerShiftType val = EPS_POWER_SHIFT_CONSTANT
         CHKERR(EPSPowerGetShiftType(self.eps, &val))
-        return val
+        return self.PowerShiftType(<int>val)
 
     def setArnoldiDelayed(self, delayed: bool = True) -> None:
         """
@@ -2656,7 +2656,7 @@ cdef class EPS(Object):
         cdef SlepcEPSLanczosReorthogType val = reorthog
         CHKERR(EPSLanczosSetReorthog(self.eps, val))
 
-    def getLanczosReorthogType(self) -> LanczosReorthogType:
+    def getLanczosReorthogType(self) -> LanczosReorthogType | None:
         """
         Get the type of reorthogonalization used during the Lanczos iteration.
 
@@ -2674,7 +2674,7 @@ cdef class EPS(Object):
         cdef SlepcEPSLanczosReorthogType val = \
             EPS_LANCZOS_REORTHOG_LOCAL
         CHKERR(EPSLanczosGetReorthog(self.eps, &val))
-        return val
+        return self.LanczosReorthogType(<int>val) if val != <SlepcEPSLanczosReorthogType>-1 else None
 
     #
 
@@ -2719,7 +2719,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSKrylovSchurBSEType val = EPS_KRYLOVSCHUR_BSE_SHAO
         CHKERR(EPSKrylovSchurGetBSEType(self.eps, &val))
-        return val
+        return self.KrylovSchurBSEType(<int>val)
 
     def setKrylovSchurLREPType(self, lrep: KrylovSchurLREPType) -> None:
         """
@@ -2762,7 +2762,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSKrylovSchurLREPType val = EPS_KRYLOVSCHUR_LREP_TENG
         CHKERR(EPSKrylovSchurGetLREPType(self.eps, &val))
-        return val
+        return self.KrylovSchurLREPType(<int>val)
 
     def setKrylovSchurRestart(self, keep: float) -> None:
         """
@@ -4222,7 +4222,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSCISSExtraction val = EPS_CISS_EXTRACTION_RITZ
         CHKERR(EPSCISSGetExtraction(self.eps, &val))
-        return val
+        return self.CISSExtraction(<int>val)
 
     def setCISSQuadRule(self, quad: CISSQuadRule) -> None:
         """
@@ -4242,7 +4242,7 @@ cdef class EPS(Object):
         cdef SlepcEPSCISSQuadRule val = quad
         CHKERR(EPSCISSSetQuadRule(self.eps, val))
 
-    def getCISSQuadRule(self) -> CISSQuadRule:
+    def getCISSQuadRule(self) -> CISSQuadRule | None:
         """
         Get the quadrature rule used in the CISS solver.
 
@@ -4259,7 +4259,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSCISSQuadRule val = EPS_CISS_QUADRULE_TRAPEZOIDAL
         CHKERR(EPSCISSGetQuadRule(self.eps, &val))
-        return val
+        return self.CISSQuadRule(<int>val) if val else None
 
     def setCISSStrategy(self, strategy: CISSStrategy) -> None:
         """
@@ -4289,7 +4289,7 @@ cdef class EPS(Object):
         cdef SlepcEPSCISSStrategy val = strategy
         CHKERR(EPSCISSSetStrategy(self.eps, val))
 
-    def getCISSStrategy(self) -> CISSStrategy:
+    def getCISSStrategy(self) -> CISSStrategy | None:
         """
         Get the strategy for linear solves used in the CISS solver.
 
@@ -4306,7 +4306,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSCISSStrategy val = EPS_CISS_STRATEGY_USEST
         CHKERR(EPSCISSGetStrategy(self.eps, &val))
-        return val
+        return self.CISSStrategy(<int>val) if val else None
 
     def setCISSSizes(
         self,
@@ -4538,7 +4538,7 @@ cdef class EPS(Object):
     #
     property problem_type:
         """The type of the eigenvalue problem."""
-        def __get__(self) -> ProblemType:
+        def __get__(self) -> ProblemType | None:
             return self.getProblemType()
 
         def __set__(self, value):
@@ -4554,7 +4554,7 @@ cdef class EPS(Object):
 
     property which:
         """The portion of the spectrum to be sought."""
-        def __get__(self) -> Which:
+        def __get__(self) -> Which | None:
             return self.getWhichEigenpairs()
 
         def __set__(self, value):
