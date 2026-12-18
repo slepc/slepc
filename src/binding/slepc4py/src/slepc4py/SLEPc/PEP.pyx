@@ -1201,18 +1201,16 @@ cdef class PEP(Object):
         cdef PetscVec vecl = NULL
         cdef PetscVec vecr = NULL
         CHKERR(PEPGetScale(self.pep, &scale, &alpha, &vecl, &vecr, &its, &lbda))
-        if Dl.vec != NULL:
+        if Dl is not None and Dl.vec != NULL:
             if vecl != NULL:
                 CHKERR(VecCopy(vecl, Dl.vec))
             else:
                 CHKERR(VecSet(Dl.vec, 1.0))
-        if Dr.vec != NULL:
+        if Dr is not None and Dr.vec != NULL:
             if vecr != NULL:
                 CHKERR(VecCopy(vecr, Dr.vec))
             else:
                 CHKERR(VecSet(Dr.vec, 1.0))
-        CHKERR(VecDestroy(&vecl))
-        CHKERR(VecDestroy(&vecr))
         return (scale, toReal(alpha), toInt(its), toReal(lbda))
 
     def setScale(
