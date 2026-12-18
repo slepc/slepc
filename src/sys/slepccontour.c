@@ -41,6 +41,7 @@ PetscErrorCode SlepcContourDataReset(SlepcContourData contour)
   PetscInt       i;
 
   PetscFunctionBegin;
+  if (!contour) PetscFunctionReturn(PETSC_SUCCESS);
   if (contour->ksp) {
     for (i=0;i<contour->nksp;i++) PetscCall(KSPReset(contour->ksp[i]));
   }
