@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class EPSType(object):
+class EPSType(StrEnum):
     """
     EPS type.
 
@@ -59,7 +59,7 @@ class EPSType(object):
     CHASE        = S_(EPSCHASE)
 
 
-class EPSProblemType(object):
+class EPSProblemType(IntEnum):
     """
     EPS problem type.
 
@@ -89,7 +89,7 @@ class EPSProblemType(object):
     LREP   = EPS_LREP
 
 
-class EPSExtraction(object):
+class EPSExtraction(IntEnum):
     """
     EPS extraction technique.
 
@@ -115,7 +115,7 @@ class EPSExtraction(object):
     REFINED_HARMONIC  = EPS_REFINED_HARMONIC
 
 
-class EPSBalance(object):
+class EPSBalance(IntEnum):
     """
     EPS type of balancing used for non-Hermitian problems.
 
@@ -134,7 +134,7 @@ class EPSBalance(object):
     USER    = EPS_BALANCE_USER
 
 
-class EPSErrorType(object):
+class EPSErrorType(IntEnum):
     """
     EPS error type to assess accuracy of computed solutions.
 
@@ -151,7 +151,7 @@ class EPSErrorType(object):
     BACKWARD = EPS_ERROR_BACKWARD
 
 
-class EPSWhich(object):
+class EPSWhich(IntEnum):
     """
     EPS desired part of spectrum.
 
@@ -184,7 +184,7 @@ class EPSWhich(object):
     USER               = EPS_WHICH_USER
 
 
-class EPSConv(object):
+class EPSConv(IntEnum):
     """
     EPS convergence test.
 
@@ -203,7 +203,7 @@ class EPSConv(object):
     USER = EPS_CONV_USER
 
 
-class EPSStop(object):
+class EPSStop(IntEnum):
     """
     EPS stopping test.
 
@@ -220,7 +220,7 @@ class EPSStop(object):
     THRESHOLD = EPS_STOP_THRESHOLD
 
 
-class EPSConvergedReason(object):
+class EPSConvergedReason(IntEnum):
     """
     EPS convergence reasons.
 
@@ -244,7 +244,7 @@ class EPSConvergedReason(object):
     ITERATING              = EPS_CONVERGED_ITERATING
 
 
-class EPSPowerShiftType(object):
+class EPSPowerShiftType(IntEnum):
     """
     EPS Power shift type.
 
@@ -261,7 +261,7 @@ class EPSPowerShiftType(object):
     WILKINSON = EPS_POWER_SHIFT_WILKINSON
 
 
-class EPSKrylovSchurBSEType(object):
+class EPSKrylovSchurBSEType(IntEnum):
     """
     EPS Krylov-Schur method for BSE problems.
 
@@ -278,7 +278,7 @@ class EPSKrylovSchurBSEType(object):
     PROJECTEDBSE = EPS_KRYLOVSCHUR_BSE_PROJECTEDBSE
 
 
-class EPSKrylovSchurLREPType(object):
+class EPSKrylovSchurLREPType(IntEnum):
     """
     EPS Krylov-Schur method for LREP problems.
 
@@ -293,7 +293,7 @@ class EPSKrylovSchurLREPType(object):
     ZHONG = EPS_KRYLOVSCHUR_LREP_ZHONG
 
 
-class EPSLanczosReorthogType(object):
+class EPSLanczosReorthogType(IntEnum):
     """
     EPS Lanczos reorthogonalization type.
 
@@ -316,7 +316,7 @@ class EPSLanczosReorthogType(object):
     DELAYED   = EPS_LANCZOS_REORTHOG_DELAYED
 
 
-class EPSCISSQuadRule(object):
+class EPSCISSQuadRule(IntEnum):
     """
     EPS CISS quadrature rule.
 
@@ -331,7 +331,7 @@ class EPSCISSQuadRule(object):
     CHEBYSHEV   = EPS_CISS_QUADRULE_CHEBYSHEV
 
 
-class EPSCISSExtraction(object):
+class EPSCISSExtraction(IntEnum):
     """
     EPS CISS extraction technique.
 
@@ -346,7 +346,7 @@ class EPSCISSExtraction(object):
     HANKEL = EPS_CISS_EXTRACTION_HANKEL
 
 
-class EPSCISSStrategy(object):
+class EPSCISSStrategy(IntEnum):
     """
     EPS CISS strategy to solve the linear systems.
 

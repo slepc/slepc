@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class NEPType(object):
+class NEPType(StrEnum):
     """
     NEP type.
 
@@ -23,7 +23,7 @@ class NEPType(object):
     INTERPOL = S_(NEPINTERPOL)
 
 
-class NEPProblemType(object):
+class NEPProblemType(IntEnum):
     """
     NEP problem type.
 
@@ -38,7 +38,7 @@ class NEPProblemType(object):
     RATIONAL = NEP_RATIONAL
 
 
-class NEPErrorType(object):
+class NEPErrorType(IntEnum):
     """
     NEP error type to assess accuracy of computed solutions.
 
@@ -55,7 +55,7 @@ class NEPErrorType(object):
     BACKWARD = NEP_ERROR_BACKWARD
 
 
-class NEPWhich(object):
+class NEPWhich(IntEnum):
     """
     NEP desired part of spectrum.
 
@@ -88,7 +88,7 @@ class NEPWhich(object):
     USER               = NEP_WHICH_USER
 
 
-class NEPConvergedReason(object):
+class NEPConvergedReason(IntEnum):
     """
     NEP convergence reasons.
 
@@ -115,7 +115,7 @@ class NEPConvergedReason(object):
     ITERATING                   = NEP_CONVERGED_ITERATING
 
 
-class NEPRefine(object):
+class NEPRefine(IntEnum):
     """
     NEP refinement strategy.
 
@@ -132,7 +132,7 @@ class NEPRefine(object):
     MULTIPLE = NEP_REFINE_MULTIPLE
 
 
-class NEPRefineScheme(object):
+class NEPRefineScheme(IntEnum):
     """
     NEP scheme for solving linear systems during iterative refinement.
 
@@ -149,7 +149,7 @@ class NEPRefineScheme(object):
     EXPLICIT = NEP_REFINE_SCHEME_EXPLICIT
 
 
-class NEPConv(object):
+class NEPConv(IntEnum):
     """
     NEP convergence test.
 
@@ -168,7 +168,7 @@ class NEPConv(object):
     USER = NEP_CONV_USER
 
 
-class NEPStop(object):
+class NEPStop(IntEnum):
     """
     NEP stopping test.
 
@@ -183,7 +183,7 @@ class NEPStop(object):
     USER  = NEP_STOP_USER
 
 
-class NEPCISSExtraction(object):
+class NEPCISSExtraction(IntEnum):
     """
     NEP CISS extraction technique.
 

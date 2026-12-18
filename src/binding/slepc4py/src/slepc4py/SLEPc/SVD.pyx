@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class SVDType(object):
+class SVDType(StrEnum):
     """
     SVD type.
 
@@ -37,7 +37,7 @@ class SVDType(object):
     PRIMME     = S_(SVDPRIMME)
 
 
-class SVDProblemType(object):
+class SVDProblemType(IntEnum):
     """
     SVD problem type.
 
@@ -54,7 +54,7 @@ class SVDProblemType(object):
     HYPERBOLIC  = SVD_HYPERBOLIC
 
 
-class SVDErrorType(object):
+class SVDErrorType(IntEnum):
     """
     SVD error type to assess accuracy of computed solutions.
 
@@ -71,7 +71,7 @@ class SVDErrorType(object):
     NORM     = SVD_ERROR_NORM
 
 
-class SVDWhich(object):
+class SVDWhich(IntEnum):
     """
     SVD desired part of spectrum.
 
@@ -86,7 +86,7 @@ class SVDWhich(object):
     SMALLEST = SVD_SMALLEST
 
 
-class SVDConv(object):
+class SVDConv(IntEnum):
     """
     SVD convergence test.
 
@@ -107,7 +107,7 @@ class SVDConv(object):
     USER  = SVD_CONV_USER
 
 
-class SVDStop(object):
+class SVDStop(IntEnum):
     """
     SVD stopping test.
 
@@ -124,7 +124,7 @@ class SVDStop(object):
     THRESHOLD = SVD_STOP_THRESHOLD
 
 
-class SVDConvergedReason(object):
+class SVDConvergedReason(IntEnum):
     """
     SVD convergence reasons.
 
@@ -152,7 +152,7 @@ class SVDConvergedReason(object):
     ITERATING              = SVD_CONVERGED_ITERATING
 
 
-class SVDTRLanczosGBidiag(object):
+class SVDTRLanczosGBidiag(IntEnum):
     """
     SVD TRLanczos bidiagonalization choices for the GSVD case.
 

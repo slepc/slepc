@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class STType(object):
+class STType(StrEnum):
     """
     ST type.
 
@@ -23,7 +23,7 @@ class STType(object):
     SHELL   = S_(STSHELL)
 
 
-class STMatMode(object):
+class STMatMode(IntEnum):
     r"""
     ST matrix mode.
 
@@ -41,7 +41,7 @@ class STMatMode(object):
     SHELL   = ST_MATMODE_SHELL
 
 
-class STFilterType(object):
+class STFilterType(IntEnum):
     """
     ST filter type.
 
@@ -56,7 +56,7 @@ class STFilterType(object):
     CHEBYSHEV = ST_FILTER_CHEBYSHEV
 
 
-class STFilterDamping(object):
+class STFilterDamping(IntEnum):
     """
     ST filter damping.
 

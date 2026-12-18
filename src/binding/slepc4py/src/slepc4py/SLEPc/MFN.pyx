@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class MFNType(object):
+class MFNType(StrEnum):
     """
     MFN type.
 
@@ -17,7 +17,7 @@ class MFNType(object):
     CRAM     = S_(MFNCRAM)
 
 
-class MFNConvergedReason(object):
+class MFNConvergedReason(IntEnum):
     """
     MFN convergence reasons.
 

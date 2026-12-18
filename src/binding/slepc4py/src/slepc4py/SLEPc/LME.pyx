@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class LMEType(object):
+class LMEType(StrEnum):
     """
     LME type.
 
@@ -13,7 +13,7 @@ class LMEType(object):
     KRYLOV   = S_(LMEKRYLOV)
 
 
-class LMEConvergedReason(object):
+class LMEConvergedReason(IntEnum):
     """
     LME convergence reasons.
 
@@ -33,7 +33,7 @@ class LMEConvergedReason(object):
     ITERATING           = LME_CONVERGED_ITERATING
 
 
-class LMEProblemType(object):
+class LMEProblemType(IntEnum):
     """
     LME problem type.
 

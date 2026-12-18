@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class FNType(object):
+class FNType(StrEnum):
     r"""
     FN type.
 
@@ -25,7 +25,7 @@ class FNType(object):
     INVSQRT  = S_(FNINVSQRT)
 
 
-class FNCombineType(object):
+class FNCombineType(IntEnum):
     """
     FN type of combination of child functions.
 
@@ -44,7 +44,7 @@ class FNCombineType(object):
     COMPOSE  = FN_COMBINE_COMPOSE
 
 
-class FNParallelType(object):
+class FNParallelType(IntEnum):
     """
     FN parallel types.
 

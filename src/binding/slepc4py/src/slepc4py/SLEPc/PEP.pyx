@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class PEPType(object):
+class PEPType(StrEnum):
     """
     PEP type.
 
@@ -23,7 +23,7 @@ class PEPType(object):
     CISS     = S_(PEPCISS)
 
 
-class PEPProblemType(object):
+class PEPProblemType(IntEnum):
     """
     PEP problem type.
 
@@ -44,7 +44,7 @@ class PEPProblemType(object):
     GYROSCOPIC = PEP_GYROSCOPIC
 
 
-class PEPWhich(object):
+class PEPWhich(IntEnum):
     """
     PEP desired part of spectrum.
 
@@ -77,7 +77,7 @@ class PEPWhich(object):
     USER               = PEP_WHICH_USER
 
 
-class PEPBasis(object):
+class PEPBasis(IntEnum):
     """
     PEP basis type for the representation of the polynomial.
 
@@ -100,7 +100,7 @@ class PEPBasis(object):
     HERMITE    = PEP_BASIS_HERMITE
 
 
-class PEPScale(object):
+class PEPScale(IntEnum):
     """
     PEP scaling strategy.
 
@@ -119,7 +119,7 @@ class PEPScale(object):
     BOTH     = PEP_SCALE_BOTH
 
 
-class PEPRefine(object):
+class PEPRefine(IntEnum):
     """
     PEP refinement strategy.
 
@@ -136,7 +136,7 @@ class PEPRefine(object):
     MULTIPLE = PEP_REFINE_MULTIPLE
 
 
-class PEPRefineScheme(object):
+class PEPRefineScheme(IntEnum):
     """
     PEP scheme for solving linear systems during iterative refinement.
 
@@ -153,7 +153,7 @@ class PEPRefineScheme(object):
     EXPLICIT = PEP_REFINE_SCHEME_EXPLICIT
 
 
-class PEPExtract(object):
+class PEPExtract(IntEnum):
     """
     PEP extraction strategy used.
 
@@ -175,7 +175,7 @@ class PEPExtract(object):
     STRUCTURED = PEP_EXTRACT_STRUCTURED
 
 
-class PEPErrorType(object):
+class PEPErrorType(IntEnum):
     """
     PEP error type to assess accuracy of computed solutions.
 
@@ -192,7 +192,7 @@ class PEPErrorType(object):
     BACKWARD = PEP_ERROR_BACKWARD
 
 
-class PEPConv(object):
+class PEPConv(IntEnum):
     """
     PEP convergence test.
 
@@ -211,7 +211,7 @@ class PEPConv(object):
     USER = PEP_CONV_USER
 
 
-class PEPStop(object):
+class PEPStop(IntEnum):
     """
     PEP stopping test.
 
@@ -226,7 +226,7 @@ class PEPStop(object):
     USER  = PEP_STOP_USER
 
 
-class PEPConvergedReason(object):
+class PEPConvergedReason(IntEnum):
     """
     PEP convergence reasons.
 
@@ -250,7 +250,7 @@ class PEPConvergedReason(object):
     ITERATING              = PEP_CONVERGED_ITERATING
 
 
-class PEPJDProjection(object):
+class PEPJDProjection(IntEnum):
     """
     PEP type of projection to be used in the Jacobi-Davidson solver.
 
@@ -265,7 +265,7 @@ class PEPJDProjection(object):
     ORTHOGONAL = PEP_JD_PROJECTION_ORTHOGONAL
 
 
-class PEPCISSExtraction(object):
+class PEPCISSExtraction(IntEnum):
     """
     PEP CISS extraction technique.
 

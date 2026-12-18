@@ -175,6 +175,20 @@ DEFAULT   = PETSC_DEFAULT
 DETERMINE = PETSC_DETERMINE
 CURRENT   = PETSC_CURRENT
 
+# ------------------------------------------------------------------------------
+
+cdef object Enum = None, IntEnum = None, StrEnum = None
+try:
+    from enum import IntEnum, StrEnum
+except ImportError:
+    from enum import Enum, IntEnum
+
+    # StrEnum only Python >= 3.11
+    class StrEnum(str, Enum):
+        __str__ = str.__str__
+
+# ------------------------------------------------------------------------------
+
 include "Sys.pyx"
 include "Util.pyx"
 include "ST.pyx"
