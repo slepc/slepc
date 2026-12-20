@@ -339,9 +339,9 @@ static PetscErrorCode NEPSolve_CISS(NEP nep)
   for (i=0;i<ctx->refine_blocksize;i++) {
     PetscCall(BVDotQuadrature(ctx->Y,V,Mu,ctx->M,ctx->L,ctx->L,ctx->weight,ctx->pp,contour->subcomm,contour->npoints,ctx->useconj));
     PetscCall(CISS_BlockHankel(Mu,0,ctx->L,ctx->M,H0));
-    PetscCall(PetscLogEventBegin(NEP_CISS_SVD,nep,0,0,0));
+    PetscCall(PetscLogEventBegin(NEP_CISS_SVD,nep,NULL,NULL,NULL));
     PetscCall(SlepcCISS_BH_SVD(H0,ctx->L*ctx->M,ctx->delta,ctx->sigma,&nv));
-    PetscCall(PetscLogEventEnd(NEP_CISS_SVD,nep,0,0,0));
+    PetscCall(PetscLogEventEnd(NEP_CISS_SVD,nep,NULL,NULL,NULL));
     if (ctx->sigma[0]<=ctx->delta || nv < ctx->L*ctx->M || ctx->L == ctx->L_max) break;
     L_add = L_base;
     if (ctx->L+L_add>ctx->L_max) L_add = ctx->L_max-ctx->L;
@@ -369,9 +369,9 @@ static PetscErrorCode NEPSolve_CISS(NEP nep)
       if (ctx->extraction == NEP_CISS_EXTRACTION_HANKEL) {
         PetscCall(BVDotQuadrature(ctx->Y,V,Mu,ctx->M,ctx->L,ctx->L,ctx->weight,ctx->pp,contour->subcomm,contour->npoints,ctx->useconj));
         PetscCall(CISS_BlockHankel(Mu,0,ctx->L,ctx->M,H0));
-        PetscCall(PetscLogEventBegin(NEP_CISS_SVD,nep,0,0,0));
+        PetscCall(PetscLogEventBegin(NEP_CISS_SVD,nep,NULL,NULL,NULL));
         PetscCall(SlepcCISS_BH_SVD(H0,ctx->L*ctx->M,ctx->delta,ctx->sigma,&nv));
-        PetscCall(PetscLogEventEnd(NEP_CISS_SVD,nep,0,0,0));
+        PetscCall(PetscLogEventEnd(NEP_CISS_SVD,nep,NULL,NULL,NULL));
       } else {
         PetscCall(BVSumQuadrature(ctx->S,ctx->Y,ctx->M,ctx->L,ctx->L,ctx->weight,ctx->pp,contour->scatterin,contour->subcomm,contour->npoints,ctx->useconj));
         /* compute SVD of S */

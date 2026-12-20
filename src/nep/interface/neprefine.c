@@ -322,7 +322,7 @@ PetscErrorCode NEPNewtonRefinementSimple(NEP nep,PetscInt *maxits,PetscReal tol,
   KSPConvergedReason  reason;
 
   PetscFunctionBegin;
-  PetscCall(PetscLogEventBegin(NEP_Refine,nep,0,0,0));
+  PetscCall(PetscLogEventBegin(NEP_Refine,nep,NULL,NULL,NULL));
   PetscCall(NEPSimpleNRefSetUp(nep,&ctx));
   its = maxits?*maxits:NREF_MAXIT;
   if (!nep->refineksp) PetscCall(NEPRefineGetKSP(nep,&nep->refineksp));
@@ -509,6 +509,6 @@ PetscErrorCode NEPNewtonRefinementSimple(NEP nep,PetscInt *maxits,PetscReal tol,
   }
   PetscCall(MatDestroy(&T));
   PetscCall(PetscFree(ctx));
-  PetscCall(PetscLogEventEnd(NEP_Refine,nep,0,0,0));
+  PetscCall(PetscLogEventEnd(NEP_Refine,nep,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }

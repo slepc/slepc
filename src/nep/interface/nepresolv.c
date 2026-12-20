@@ -114,7 +114,7 @@ PetscErrorCode NEPApplyResolvent(NEP nep,RG rg,PetscScalar omega,Vec v,Vec r)
   PetscValidHeaderSpecific(r,VEC_CLASSID,5);
   NEPCheckSolved(nep,1);
 
-  PetscCall(PetscLogEventBegin(NEP_Resolvent,nep,0,0,0));
+  PetscCall(PetscLogEventBegin(NEP_Resolvent,nep,NULL,NULL,NULL));
   if (!nep->resolvent) {
     PetscCall(PetscNew(&ctx));
     ctx->nep = nep;
@@ -128,6 +128,6 @@ PetscErrorCode NEPApplyResolvent(NEP nep,RG rg,PetscScalar omega,Vec v,Vec r)
   ctx->rg    = rg;
   ctx->omega = omega;
   PetscCall(MatMult(nep->resolvent,v,r));
-  PetscCall(PetscLogEventEnd(NEP_Resolvent,nep,0,0,0));
+  PetscCall(PetscLogEventEnd(NEP_Resolvent,nep,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }

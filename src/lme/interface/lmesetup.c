@@ -59,7 +59,7 @@ PetscErrorCode LMESetUp(LME lme)
   lme->reason = LME_CONVERGED_ITERATING;
 
   if (lme->setupcalled) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(LME_SetUp,lme,0,0,0));
+  PetscCall(PetscLogEventBegin(LME_SetUp,lme,NULL,NULL,NULL));
 
   /* Set default solver type (LMESetFromOptions was not called) */
   if (!((PetscObject)lme)->type_name) PetscCall(LMESetType(lme,LMEKRYLOV));
@@ -100,7 +100,7 @@ PetscErrorCode LMESetUp(LME lme)
   /* set tolerance if not yet set */
   if (lme->tol==(PetscReal)PETSC_DETERMINE) lme->tol = SLEPC_DEFAULT_TOL;
 
-  PetscCall(PetscLogEventEnd(LME_SetUp,lme,0,0,0));
+  PetscCall(PetscLogEventEnd(LME_SetUp,lme,NULL,NULL,NULL));
   lme->setupcalled = 1;
   PetscFunctionReturn(PETSC_SUCCESS);
 }

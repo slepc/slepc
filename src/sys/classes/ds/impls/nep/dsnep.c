@@ -40,7 +40,7 @@ static PetscErrorCode DSNEPComputeMatrix(DS ds,PetscScalar lambda,PetscBool deri
   PetscBLASInt      k,inc=1;
 
   PetscFunctionBegin;
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   if (ctx->computematrix) PetscCall((*ctx->computematrix)(ds,lambda,deriv,mat,ctx->computematrixctx));
   else {
     PetscCall(DSGetDimensions(ds,&n,NULL,NULL,NULL));
@@ -57,7 +57,7 @@ static PetscErrorCode DSNEPComputeMatrix(DS ds,PetscScalar lambda,PetscBool deri
     }
     PetscCall(MatDenseRestoreArray(ds->omat[mat],&T));
   }
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 

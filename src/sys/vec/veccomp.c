@@ -11,9 +11,9 @@
 #include <slepc/private/vecimplslepc.h>     /*I "slepcvec.h" I*/
 
 /* Private MPI datatypes and operators */
-static MPI_Datatype MPIU_NORM2=0, MPIU_NORM1_AND_2=0;
+static MPI_Datatype MPIU_NORM2=MPI_DATATYPE_NULL, MPIU_NORM1_AND_2=MPI_DATATYPE_NULL;
 static PetscBool VecCompInitialized = PETSC_FALSE;
-MPI_Op MPIU_NORM2_SUM=0;
+MPI_Op MPIU_NORM2_SUM=MPI_OP_NULL;
 
 /* Private functions */
 static inline void SumNorm2(PetscReal*,PetscReal*,PetscReal*,PetscReal*);

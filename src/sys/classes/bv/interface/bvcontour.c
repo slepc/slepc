@@ -545,7 +545,7 @@ PetscErrorCode BVSVDAndRank(BV S,PetscInt m,PetscInt l,PetscReal delta,BVSVDMeth
   PetscAssertPointer(A,6);
   PetscAssertPointer(sigma,7);
 
-  PetscCall(PetscLogEventBegin(BV_SVDAndRank,S,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_SVDAndRank,S,NULL,NULL,NULL));
   PetscCall(BVSetActiveColumns(S,0,m*l));
   switch (meth) {
     case BV_SVD_METHOD_REFINE:
@@ -558,7 +558,7 @@ PetscErrorCode BVSVDAndRank(BV S,PetscInt m,PetscInt l,PetscReal delta,BVSVDMeth
       PetscCall(BVSVDAndRank_QR_CAA(S,m,l,delta,A,sigma,rank));
       break;
   }
-  PetscCall(PetscLogEventEnd(BV_SVDAndRank,S,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_SVDAndRank,S,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 

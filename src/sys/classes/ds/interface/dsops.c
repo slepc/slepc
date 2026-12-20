@@ -242,11 +242,11 @@ PetscErrorCode DSTruncate(DS ds,PetscInt n,PetscBool trim)
   PetscValidLogicalCollectiveInt(ds,n,2);
   PetscValidLogicalCollectiveBool(ds,trim,3);
   PetscCheck(n>=ds->l && n<=ds->n,PetscObjectComm((PetscObject)ds),PETSC_ERR_ARG_OUTOFRANGE,"Illegal value of n (%" PetscInt_FMT "). Must be between l (%" PetscInt_FMT ") and n (%" PetscInt_FMT ")",n,ds->l,ds->n);
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,truncate,n,trim);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscInfo(ds,"Decomposition %s to size n=%" PetscInt_FMT "\n",trim?"trimmed":"truncated",ds->n));
   old = ds->state;
   ds->state = trim? DS_STATE_RAW: DS_STATE_TRUNCATED;
@@ -735,11 +735,11 @@ PetscErrorCode DSSolve(DS ds,PetscScalar eigr[],PetscScalar eigi[])
   if (ds->state>=DS_STATE_CONDENSED) PetscFunctionReturn(PETSC_SUCCESS);
   PetscCheck(ds->ops->solve[ds->method],PetscObjectComm((PetscObject)ds),PETSC_ERR_ARG_OUTOFRANGE,"The specified method number does not exist for this DS");
   PetscCall(PetscInfo(ds,"Starting solve with problem sizes: n=%" PetscInt_FMT ", l=%" PetscInt_FMT ", k=%" PetscInt_FMT "\n",ds->n,ds->l,ds->k));
-  PetscCall(PetscLogEventBegin(DS_Solve,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Solve,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,solve[ds->method],eigr,eigi);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Solve,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Solve,ds,NULL,NULL,NULL));
   PetscCall(PetscInfo(ds,"State has changed from %s to CONDENSED\n",DSStateTypes[ds->state]));
   ds->state = DS_STATE_CONDENSED;
   PetscCall(PetscObjectStateIncrease((PetscObject)ds));
@@ -794,11 +794,11 @@ PetscErrorCode DSSort(DS ds,PetscScalar eigr[],PetscScalar eigi[],PetscScalar rr
   PetscCheck(!k || rr,PetscObjectComm((PetscObject)ds),PETSC_ERR_ARG_WRONG,"Argument k can only be used together with rr");
 
   for (i=0;i<ds->n;i++) ds->perm[i] = i;   /* initialize to trivial permutation */
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,sort,eigr,eigi,rr,ri,k);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)ds));
   PetscCall(PetscInfo(ds,"Finished sorting\n"));
   PetscFunctionReturn(PETSC_SUCCESS);
@@ -838,11 +838,11 @@ PetscErrorCode DSSortWithPermutation(DS ds,PetscInt perm[],PetscScalar eigr[],Pe
   PetscAssertPointer(eigr,3);
   PetscCheck(ds->state<DS_STATE_TRUNCATED,PetscObjectComm((PetscObject)ds),PETSC_ERR_ORDER,"Cannot sort a truncated DS");
 
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,sortperm,perm,eigr,eigi);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)ds));
   PetscCall(PetscInfo(ds,"Finished sorting\n"));
   PetscFunctionReturn(PETSC_SUCCESS);
@@ -888,9 +888,9 @@ PetscErrorCode DSSynchronize(DS ds,PetscScalar eigr[],PetscScalar eigi[])
   DSCheckAlloc(ds,1);
   PetscCallMPI(MPI_Comm_size(PetscObjectComm((PetscObject)ds),&size));
   if (size>1 && ds->pmode==DS_PARALLEL_SYNCHRONIZED) {
-    PetscCall(PetscLogEventBegin(DS_Synchronize,ds,0,0,0));
+    PetscCall(PetscLogEventBegin(DS_Synchronize,ds,NULL,NULL,NULL));
     PetscUseTypeMethod(ds,synchronize,eigr,eigi);
-    PetscCall(PetscLogEventEnd(DS_Synchronize,ds,0,0,0));
+    PetscCall(PetscLogEventEnd(DS_Synchronize,ds,NULL,NULL,NULL));
     PetscCall(PetscObjectStateIncrease((PetscObject)ds));
     PetscCall(PetscInfo(ds,"Synchronization completed (%s)\n",DSParallelTypes[ds->pmode]));
   }
@@ -945,11 +945,11 @@ PetscErrorCode DSVectors(DS ds,DSMatType mat,PetscInt *j,PetscReal *rnorm)
   PetscCheck(!rnorm || j,PetscObjectComm((PetscObject)ds),PETSC_ERR_ORDER,"Must give a value of j");
   if (!ds->omat[mat]) PetscCall(DSAllocateMat_Private(ds,mat));
   if (!j) PetscCall(PetscInfo(ds,"Computing all vectors on %s\n",DSMatName[mat]));
-  PetscCall(PetscLogEventBegin(DS_Vectors,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Vectors,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,vectors,mat,j,rnorm);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Vectors,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Vectors,ds,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)ds));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -975,11 +975,11 @@ PetscErrorCode DSUpdateExtraRow(DS ds)
   DSCheckAlloc(ds,1);
   PetscCheck(ds->extrarow,PetscObjectComm((PetscObject)ds),PETSC_ERR_ARG_WRONGSTATE,"Should have called DSSetExtraRow");
   PetscCall(PetscInfo(ds,"Updating extra row\n"));
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,update);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -1012,11 +1012,11 @@ PetscErrorCode DSCond(DS ds,PetscReal *cond)
   PetscValidType(ds,1);
   DSCheckAlloc(ds,1);
   PetscAssertPointer(cond,2);
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,cond,cond);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscInfo(ds,"Computed condition number = %g\n",(double)*cond));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -1061,11 +1061,11 @@ PetscErrorCode DSTranslateHarmonic(DS ds,PetscScalar tau,PetscReal beta,PetscBoo
   DSCheckAlloc(ds,1);
   if (recover) PetscCall(PetscInfo(ds,"Undoing the translation\n"));
   else PetscCall(PetscInfo(ds,"Computing the translation\n"));
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,transharm,tau,beta,recover,g,gamma);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   ds->state = DS_STATE_RAW;
   PetscCall(PetscObjectStateIncrease((PetscObject)ds));
   PetscFunctionReturn(PETSC_SUCCESS);
@@ -1105,11 +1105,11 @@ PetscErrorCode DSTranslateRKS(DS ds,PetscScalar alpha)
   DSCheckAlloc(ds,1);
   PetscCall(PetscInfo(ds,"Translating with alpha=%g\n",(double)PetscRealPart(alpha)));
   PetscCall(DSSetCompact(ds,PETSC_FALSE));
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscUseTypeMethod(ds,transrks,alpha);
   PetscCall(PetscFPTrapPop());
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   ds->state = DS_STATE_RAW;
   PetscCall(PetscObjectStateIncrease((PetscObject)ds));
   PetscFunctionReturn(PETSC_SUCCESS);

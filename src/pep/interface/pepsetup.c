@@ -94,7 +94,7 @@ PetscErrorCode PEPSetUp(PEP pep)
   PetscFunctionBegin;
   PetscValidHeaderSpecific(pep,PEP_CLASSID,1);
   if (pep->state) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(PEP_SetUp,pep,0,0,0));
+  PetscCall(PetscLogEventBegin(PEP_SetUp,pep,NULL,NULL,NULL));
 
   /* reset the convergence flag from the previous solves */
   pep->reason = PEP_CONVERGED_ITERATING;
@@ -249,7 +249,7 @@ PetscErrorCode PEPSetUp(PEP pep)
     PetscCall(SlepcBasisDestroy_Private(&pep->nini,&pep->IS));
     pep->nini = k;
   }
-  PetscCall(PetscLogEventEnd(PEP_SetUp,pep,0,0,0));
+  PetscCall(PetscLogEventEnd(PEP_SetUp,pep,NULL,NULL,NULL));
   pep->state = PEP_STATE_SETUP;
   PetscFunctionReturn(PETSC_SUCCESS);
 }

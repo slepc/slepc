@@ -72,9 +72,9 @@ PetscErrorCode BVMult(BV Y,PetscScalar alpha,PetscScalar beta,BV X,Mat Q)
   }
   PetscCheck(X->n==Y->n,PetscObjectComm((PetscObject)Y),PETSC_ERR_ARG_INCOMP,"Mismatching local dimension X %" PetscInt_FMT ", Y %" PetscInt_FMT,X->n,Y->n);
 
-  PetscCall(PetscLogEventBegin(BV_Mult,X,Y,0,0));
+  PetscCall(PetscLogEventBegin(BV_Mult,X,Y,NULL,NULL));
   PetscUseTypeMethod(Y,mult,alpha,beta,X,Q);
-  PetscCall(PetscLogEventEnd(BV_Mult,X,Y,0,0));
+  PetscCall(PetscLogEventEnd(BV_Mult,X,Y,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)Y));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -127,9 +127,9 @@ PetscErrorCode BVMultVec(BV X,PetscScalar alpha,PetscScalar beta,Vec y,PetscScal
   PetscCall(VecGetLocalSize(y,&n));
   PetscCheck(N==X->N && n==X->n,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_INCOMP,"Vec sizes (global %" PetscInt_FMT ", local %" PetscInt_FMT ") do not match BV sizes (global %" PetscInt_FMT ", local %" PetscInt_FMT ")",N,n,X->N,X->n);
 
-  PetscCall(PetscLogEventBegin(BV_MultVec,X,y,0,0));
+  PetscCall(PetscLogEventBegin(BV_MultVec,X,y,NULL,NULL));
   PetscUseTypeMethod(X,multvec,alpha,beta,y,q);
-  PetscCall(PetscLogEventEnd(BV_MultVec,X,y,0,0));
+  PetscCall(PetscLogEventEnd(BV_MultVec,X,y,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -178,7 +178,7 @@ PetscErrorCode BVMultColumn(BV X,PetscScalar alpha,PetscScalar beta,PetscInt j,P
   PetscCheck(j>=0,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_OUTOFRANGE,"Index j must be non-negative");
   PetscCheck(j<X->m,PetscObjectComm((PetscObject)X),PETSC_ERR_ARG_OUTOFRANGE,"Index j=%" PetscInt_FMT " but BV only has %" PetscInt_FMT " columns",j,X->m);
 
-  PetscCall(PetscLogEventBegin(BV_MultVec,X,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_MultVec,X,NULL,NULL,NULL));
   ksave = X->k;
   X->k = j;
   if (!q && !X->buffer) PetscCall(BVGetBufferVec(X,&X->buffer));
@@ -186,7 +186,7 @@ PetscErrorCode BVMultColumn(BV X,PetscScalar alpha,PetscScalar beta,PetscInt j,P
   PetscUseTypeMethod(X,multvec,alpha,beta,y,q);
   PetscCall(BVRestoreColumn(X,j,&y));
   X->k = ksave;
-  PetscCall(PetscLogEventEnd(BV_MultVec,X,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_MultVec,X,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)X));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -237,9 +237,9 @@ PetscErrorCode BVMultInPlace(BV V,Mat Q,PetscInt s,PetscInt e)
   PetscCheck(m>=V->k,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_SIZ,"Mat argument has %" PetscInt_FMT " rows, should have at least %" PetscInt_FMT,m,V->k);
   PetscCheck(e<=n,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_SIZ,"Mat argument only has %" PetscInt_FMT " columns, the requested value of e is larger: %" PetscInt_FMT,n,e);
 
-  PetscCall(PetscLogEventBegin(BV_MultInPlace,V,Q,0,0));
+  PetscCall(PetscLogEventBegin(BV_MultInPlace,V,Q,NULL,NULL));
   PetscUseTypeMethod(V,multinplace,Q,s,e);
-  PetscCall(PetscLogEventEnd(BV_MultInPlace,V,Q,0,0));
+  PetscCall(PetscLogEventEnd(BV_MultInPlace,V,Q,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -285,9 +285,9 @@ PetscErrorCode BVMultInPlaceHermitianTranspose(BV V,Mat Q,PetscInt s,PetscInt e)
   PetscCheck(n>=V->k,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_SIZ,"Mat argument has %" PetscInt_FMT " columns, should have at least %" PetscInt_FMT,n,V->k);
   PetscCheck(e<=m,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_SIZ,"Mat argument only has %" PetscInt_FMT " rows, the requested value of e is larger: %" PetscInt_FMT,m,e);
 
-  PetscCall(PetscLogEventBegin(BV_MultInPlace,V,Q,0,0));
+  PetscCall(PetscLogEventBegin(BV_MultInPlace,V,Q,NULL,NULL));
   PetscUseTypeMethod(V,multinplacetrans,Q,s,e);
-  PetscCall(PetscLogEventEnd(BV_MultInPlace,V,Q,0,0));
+  PetscCall(PetscLogEventEnd(BV_MultInPlace,V,Q,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -317,9 +317,9 @@ PetscErrorCode BVScale(BV bv,PetscScalar alpha)
   BVCheckSizes(bv,1);
   if (alpha == (PetscScalar)1.0) PetscFunctionReturn(PETSC_SUCCESS);
 
-  PetscCall(PetscLogEventBegin(BV_Scale,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_Scale,bv,NULL,NULL,NULL));
   PetscUseTypeMethod(bv,scale,-1,alpha);
-  PetscCall(PetscLogEventEnd(BV_Scale,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_Scale,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -350,9 +350,9 @@ PetscErrorCode BVScaleColumn(BV bv,PetscInt j,PetscScalar alpha)
   PetscCheck(j>=0 && j<bv->m,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_OUTOFRANGE,"Argument j has wrong value %" PetscInt_FMT ", the number of columns is %" PetscInt_FMT,j,bv->m);
   if (alpha == (PetscScalar)1.0) PetscFunctionReturn(PETSC_SUCCESS);
 
-  PetscCall(PetscLogEventBegin(BV_Scale,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_Scale,bv,NULL,NULL,NULL));
   PetscUseTypeMethod(bv,scale,j,alpha);
-  PetscCall(PetscLogEventEnd(BV_Scale,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_Scale,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -459,9 +459,9 @@ PetscErrorCode BVSetRandom(BV bv)
   BVCheckSizes(bv,1);
 
   PetscCall(BVGetRandomContext(bv,&bv->rand));
-  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,NULL,NULL,NULL));
   for (k=bv->l;k<bv->k;k++) PetscCall(BVSetRandomColumn_Private(bv,k));
-  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -489,9 +489,9 @@ PetscErrorCode BVSetRandomColumn(BV bv,PetscInt j)
   PetscCheck(j>=0 && j<bv->m,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_OUTOFRANGE,"Argument j has wrong value %" PetscInt_FMT ", the number of columns is %" PetscInt_FMT,j,bv->m);
 
   PetscCall(BVGetRandomContext(bv,&bv->rand));
-  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,NULL,NULL,NULL));
   PetscCall(BVSetRandomColumn_Private(bv,j));
-  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -535,9 +535,9 @@ PetscErrorCode BVSetRandomNormal(BV bv)
     PetscCall(BVCreateVec(bv,&w1));
     PetscCall(BVCreateVec(bv,&w2));
   }
-  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,NULL,NULL,NULL));
   for (k=bv->l;k<bv->k;k++) PetscCall(BVSetRandomNormalColumn_Private(bv,k,w1,w2));
-  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,NULL,NULL,NULL));
   if (!bv->rrandom) {
     PetscCall(VecDestroy(&w1));
     PetscCall(VecDestroy(&w2));
@@ -583,9 +583,9 @@ PetscErrorCode BVSetRandomSign(BV bv)
   PetscCall(BVGetRandomContext(bv,&bv->rand));
   PetscCall(PetscRandomGetInterval(bv->rand,&low,&high));
   PetscCheck(PetscRealPart(low)==0.0 && PetscRealPart(high)==1.0,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_WRONGSTATE,"The PetscRandom object in the BV must have interval [0,1]");
-  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,NULL,NULL,NULL));
   for (k=bv->l;k<bv->k;k++) PetscCall(BVSetRandomSignColumn_Private(bv,k));
-  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -620,7 +620,7 @@ PetscErrorCode BVSetRandomCond(BV bv,PetscReal condn)
   BVCheckSizes(bv,1);
 
   PetscCall(BVGetRandomContext(bv,&bv->rand));
-  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_SetRandom,bv,NULL,NULL,NULL));
   /* B = rand(n,k) */
   for (k=bv->l;k<bv->k;k++) PetscCall(BVSetRandomColumn_Private(bv,k));
   PetscCall(DSCreate(PetscObjectComm((PetscObject)bv),&ds));
@@ -658,7 +658,7 @@ PetscErrorCode BVSetRandomCond(BV bv,PetscReal condn)
   PetscCall(MatDestroy(&G));
   PetscCall(PetscFree(eig));
   PetscCall(DSDestroy(&ds));
-  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_SetRandom,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -714,9 +714,9 @@ PetscErrorCode BVMatMult(BV V,Mat A,BV Y)
   PetscCheck(n==V->n,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_INCOMP,"Mismatching local column dimension A %" PetscInt_FMT ", V %" PetscInt_FMT,n,V->n);
   PetscCheck(V->k-V->l==Y->k-Y->l,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_SIZ,"Y has %" PetscInt_FMT " active columns, should match %" PetscInt_FMT " active columns in V",Y->k-Y->l,V->k-V->l);
 
-  PetscCall(PetscLogEventBegin(BV_MatMult,V,A,Y,0));
+  PetscCall(PetscLogEventBegin(BV_MatMult,V,A,Y,NULL));
   PetscUseTypeMethod(V,matmult,A,Y);
-  PetscCall(PetscLogEventEnd(BV_MatMult,V,A,Y,0));
+  PetscCall(PetscLogEventEnd(BV_MatMult,V,A,Y,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)Y));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -873,13 +873,13 @@ PetscErrorCode BVMatMultColumn(BV V,Mat A,PetscInt j)
   PetscCheck(j>=0,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_OUTOFRANGE,"Index j must be non-negative");
   PetscCheck(j+1<V->m,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_OUTOFRANGE,"Result should go in index j+1=%" PetscInt_FMT " but BV only has %" PetscInt_FMT " columns",j+1,V->m);
 
-  PetscCall(PetscLogEventBegin(BV_MatMultVec,V,A,0,0));
+  PetscCall(PetscLogEventBegin(BV_MatMultVec,V,A,NULL,NULL));
   PetscCall(BVGetColumn(V,j,&vj));
   PetscCall(BVGetColumn(V,j+1,&vj1));
   PetscCall(MatMult(A,vj,vj1));
   PetscCall(BVRestoreColumn(V,j,&vj));
   PetscCall(BVRestoreColumn(V,j+1,&vj1));
-  PetscCall(PetscLogEventEnd(BV_MatMultVec,V,A,0,0));
+  PetscCall(PetscLogEventEnd(BV_MatMultVec,V,A,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -913,13 +913,13 @@ PetscErrorCode BVMatMultTransposeColumn(BV V,Mat A,PetscInt j)
   PetscCheck(j>=0,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_OUTOFRANGE,"Index j must be non-negative");
   PetscCheck(j+1<V->m,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_OUTOFRANGE,"Result should go in index j+1=%" PetscInt_FMT " but BV only has %" PetscInt_FMT " columns",j+1,V->m);
 
-  PetscCall(PetscLogEventBegin(BV_MatMultVec,V,A,0,0));
+  PetscCall(PetscLogEventBegin(BV_MatMultVec,V,A,NULL,NULL));
   PetscCall(BVGetColumn(V,j,&vj));
   PetscCall(BVGetColumn(V,j+1,&vj1));
   PetscCall(MatMultTranspose(A,vj,vj1));
   PetscCall(BVRestoreColumn(V,j,&vj));
   PetscCall(BVRestoreColumn(V,j+1,&vj1));
-  PetscCall(PetscLogEventEnd(BV_MatMultVec,V,A,0,0));
+  PetscCall(PetscLogEventEnd(BV_MatMultVec,V,A,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -953,13 +953,13 @@ PetscErrorCode BVMatMultHermitianTransposeColumn(BV V,Mat A,PetscInt j)
   PetscCheck(j>=0,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_OUTOFRANGE,"Index j must be non-negative");
   PetscCheck(j+1<V->m,PetscObjectComm((PetscObject)V),PETSC_ERR_ARG_OUTOFRANGE,"Result should go in index j+1=%" PetscInt_FMT " but BV only has %" PetscInt_FMT " columns",j+1,V->m);
 
-  PetscCall(PetscLogEventBegin(BV_MatMultVec,V,A,0,0));
+  PetscCall(PetscLogEventBegin(BV_MatMultVec,V,A,NULL,NULL));
   PetscCall(BVGetColumn(V,j,&vj));
   PetscCall(BVGetColumn(V,j+1,&vj1));
   PetscCall(MatMultHermitianTranspose(A,vj,vj1));
   PetscCall(BVRestoreColumn(V,j,&vj));
   PetscCall(BVRestoreColumn(V,j+1,&vj1));
-  PetscCall(PetscLogEventEnd(BV_MatMultVec,V,A,0,0));
+  PetscCall(PetscLogEventEnd(BV_MatMultVec,V,A,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscFunctionReturn(PETSC_SUCCESS);
 }

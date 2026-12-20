@@ -35,14 +35,14 @@ static inline PetscErrorCode BVDotColumnInc(BV X,PetscInt j,PetscScalar *q)
   Vec            y;
 
   PetscFunctionBegin;
-  PetscCall(PetscLogEventBegin(BV_DotVec,X,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_DotVec,X,NULL,NULL,NULL));
   ksave = X->k;
   X->k = j+1;
   PetscCall(BVGetColumn(X,j,&y));
   PetscUseTypeMethod(X,dotvec,y,q);
   PetscCall(BVRestoreColumn(X,j,&y));
   X->k = ksave;
-  PetscCall(PetscLogEventEnd(BV_DotVec,X,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_DotVec,X,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -258,7 +258,7 @@ PetscErrorCode BVOrthogonalizeVec(BV bv,Vec v,PetscScalar H[],PetscReal *norm,Pe
   PetscValidType(v,2);
   PetscCheckSameComm(bv,1,v,2);
 
-  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,bv,NULL,NULL,NULL));
   ksave = bv->k;
   lsave = bv->l;
   bv->l = -bv->nc;  /* must also orthogonalize against constraints and leading columns */
@@ -268,7 +268,7 @@ PetscErrorCode BVOrthogonalizeVec(BV bv,Vec v,PetscScalar H[],PetscReal *norm,Pe
   bv->k = ksave;
   bv->l = lsave;
   if (H) PetscCall(BV_StoreCoefficients(bv,bv->k,bv->h,H));
-  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,bv,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -323,7 +323,7 @@ PetscErrorCode BVOrthogonalizeColumn(BV bv,PetscInt j,PetscScalar H[],PetscReal 
   PetscCheck(j>=0,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_OUTOFRANGE,"Index j must be non-negative");
   PetscCheck(j<bv->m,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_OUTOFRANGE,"Index j=%" PetscInt_FMT " but BV only has %" PetscInt_FMT " columns",j,bv->m);
 
-  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,bv,NULL,NULL,NULL));
   ksave = bv->k;
   lsave = bv->l;
   bv->l = -bv->nc;  /* must also orthogonalize against constraints and leading columns */
@@ -333,7 +333,7 @@ PetscErrorCode BVOrthogonalizeColumn(BV bv,PetscInt j,PetscScalar H[],PetscReal 
   bv->k = ksave;
   bv->l = lsave;
   if (H) PetscCall(BV_StoreCoefficients(bv,j,NULL,H));
-  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -392,7 +392,7 @@ PetscErrorCode BVOrthonormalizeColumn(BV bv,PetscInt j,PetscBool replace,PetscRe
   PetscCheck(j<bv->m,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_OUTOFRANGE,"Index j=%" PetscInt_FMT " but BV only has %" PetscInt_FMT " columns",j,bv->m);
 
   /* orthogonalize */
-  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,bv,NULL,NULL,NULL));
   ksave = bv->k;
   lsave = bv->l;
   bv->l = -bv->nc;  /* must also orthogonalize against constraints and leading columns */
@@ -410,14 +410,14 @@ PetscErrorCode BVOrthonormalizeColumn(BV bv,PetscInt j,PetscBool replace,PetscRe
   }
   bv->k = ksave;
   bv->l = lsave;
-  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,bv,NULL,NULL,NULL));
 
   /* scale */
   if (nrm!=1.0 && nrm!=0.0) {
     alpha = 1.0/nrm;
-    PetscCall(PetscLogEventBegin(BV_Scale,bv,0,0,0));
+    PetscCall(PetscLogEventBegin(BV_Scale,bv,NULL,NULL,NULL));
     PetscUseTypeMethod(bv,scale,j,alpha);
-    PetscCall(PetscLogEventEnd(BV_Scale,bv,0,0,0));
+    PetscCall(PetscLogEventEnd(BV_Scale,bv,NULL,NULL,NULL));
   }
   if (norm) *norm = nrm;
   if (lindep) *lindep = lndep;
@@ -471,7 +471,7 @@ PetscErrorCode BVOrthogonalizeSomeColumn(BV bv,PetscInt j,PetscBool *which,Petsc
   PetscCheck(j<bv->m,PetscObjectComm((PetscObject)bv),PETSC_ERR_ARG_OUTOFRANGE,"Index j=%" PetscInt_FMT " but BV only has %" PetscInt_FMT " columns",j,bv->m);
   PetscCheck(bv->orthog_type==BV_ORTHOG_MGS,PetscObjectComm((PetscObject)bv),PETSC_ERR_SUP,"Operation only available for MGS orthogonalization");
 
-  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,bv,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_OrthogonalizeVec,bv,NULL,NULL,NULL));
   ksave = bv->k;
   lsave = bv->l;
   bv->l = -bv->nc;  /* must also orthogonalize against constraints and leading columns */
@@ -481,7 +481,7 @@ PetscErrorCode BVOrthogonalizeSomeColumn(BV bv,PetscInt j,PetscBool *which,Petsc
   bv->k = ksave;
   bv->l = lsave;
   if (H) PetscCall(BV_StoreCoefficients(bv,j,NULL,H));
-  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,bv,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_OrthogonalizeVec,bv,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)bv));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -788,7 +788,7 @@ PetscErrorCode BVOrthogonalize(BV V,Mat R)
   }
   PetscCheck(!V->nc,PetscObjectComm((PetscObject)V),PETSC_ERR_SUP,"Not implemented for BV with constraints, use BVOrthogonalizeColumn() instead");
 
-  PetscCall(PetscLogEventBegin(BV_Orthogonalize,V,R,0,0));
+  PetscCall(PetscLogEventBegin(BV_Orthogonalize,V,R,NULL,NULL));
   switch (V->orthog_block) {
   case BV_ORTHOG_BLOCK_GS: /* proceed column by column with Gram-Schmidt */
     PetscCall(BVOrthogonalize_GS(V,R));
@@ -808,7 +808,7 @@ PetscErrorCode BVOrthogonalize(BV V,Mat R)
     PetscCall(BVOrthogonalize_SVQB(V,R));
     break;
   }
-  PetscCall(PetscLogEventEnd(BV_Orthogonalize,V,R,0,0));
+  PetscCall(PetscLogEventEnd(BV_Orthogonalize,V,R,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)V));
   PetscFunctionReturn(PETSC_SUCCESS);
 }

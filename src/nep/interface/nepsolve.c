@@ -89,7 +89,7 @@ PetscErrorCode NEPSolve(NEP nep)
   PetscValidHeaderSpecific(nep,NEP_CLASSID,1);
   if (nep->state>=NEP_STATE_SOLVED) PetscFunctionReturn(PETSC_SUCCESS);
   PetscCall(PetscCitationsRegister(citation,&cited));
-  PetscCall(PetscLogEventBegin(NEP_Solve,nep,0,0,0));
+  PetscCall(PetscLogEventBegin(NEP_Solve,nep,NULL,NULL,NULL));
 
   /* call setup */
   PetscCall(NEPSetUp(nep));
@@ -121,7 +121,7 @@ PetscErrorCode NEPSolve(NEP nep)
 
   /* sort eigenvalues according to nep->which parameter */
   PetscCall(SlepcSortEigenvalues(nep->sc,nep->nconv,nep->eigr,nep->eigi,nep->perm));
-  PetscCall(PetscLogEventEnd(NEP_Solve,nep,0,0,0));
+  PetscCall(PetscLogEventEnd(NEP_Solve,nep,NULL,NULL,NULL));
 
   /* various viewers */
   PetscCall(NEPViewFromOptions(nep,NULL,"-nep_view"));
@@ -777,9 +777,9 @@ PetscErrorCode NEPComputeFunction(NEP nep,PetscScalar lambda,Mat A,Mat B)
   switch (nep->fui) {
   case NEP_USER_INTERFACE_CALLBACK:
     PetscCheck(nep->computefunction,PetscObjectComm((PetscObject)nep),PETSC_ERR_USER,"Must call NEPSetFunction() first");
-    PetscCall(PetscLogEventBegin(NEP_FunctionEval,nep,A,B,0));
+    PetscCall(PetscLogEventBegin(NEP_FunctionEval,nep,A,B,NULL));
     PetscCallBack("NEP user Function function",(*nep->computefunction)(nep,lambda,A,B,nep->functionctx));
-    PetscCall(PetscLogEventEnd(NEP_FunctionEval,nep,A,B,0));
+    PetscCall(PetscLogEventEnd(NEP_FunctionEval,nep,A,B,NULL));
     break;
   case NEP_USER_INTERFACE_SPLIT:
     PetscCall(MatZeroEntries(A));
@@ -826,9 +826,9 @@ PetscErrorCode NEPComputeJacobian(NEP nep,PetscScalar lambda,Mat A)
   switch (nep->fui) {
   case NEP_USER_INTERFACE_CALLBACK:
     PetscCheck(nep->computejacobian,PetscObjectComm((PetscObject)nep),PETSC_ERR_USER,"Must call NEPSetJacobian() first");
-    PetscCall(PetscLogEventBegin(NEP_JacobianEval,nep,A,0,0));
+    PetscCall(PetscLogEventBegin(NEP_JacobianEval,nep,A,NULL,NULL));
     PetscCallBack("NEP user Jacobian function",(*nep->computejacobian)(nep,lambda,A,nep->jacobianctx));
-    PetscCall(PetscLogEventEnd(NEP_JacobianEval,nep,A,0,0));
+    PetscCall(PetscLogEventEnd(NEP_JacobianEval,nep,A,NULL,NULL));
     break;
   case NEP_USER_INTERFACE_SPLIT:
     PetscCall(MatZeroEntries(A));

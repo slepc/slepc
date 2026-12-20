@@ -802,9 +802,9 @@ PetscErrorCode BVCreateTensor(BV U,PetscInt d,BV *V)
   PetscCall(BVGetVecType(U,&vtype));
   PetscCall(BVSetVecType(*V,vtype));
   PetscCall(PetscObjectChangeTypeName((PetscObject)*V,BVTENSOR));
-  PetscCall(PetscLogEventBegin(BV_Create,*V,0,0,0));
+  PetscCall(PetscLogEventBegin(BV_Create,*V,NULL,NULL,NULL));
   PetscCall(BVCreate_Tensor(*V));
-  PetscCall(PetscLogEventEnd(BV_Create,*V,0,0,0));
+  PetscCall(PetscLogEventEnd(BV_Create,*V,NULL,NULL,NULL));
 
   ctx = (BV_TENSOR*)(*V)->data;
   ctx->U  = U;

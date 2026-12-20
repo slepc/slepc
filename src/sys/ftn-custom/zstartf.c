@@ -59,6 +59,6 @@ SLEPC_EXTERN void slepcinitializef_(char *filename,char* help,PetscErrorCode *ie
 
   SlepcInitializeCalled = PETSC_TRUE;
   SlepcFinalizeCalled   = PETSC_FALSE;
-  *ierr = PetscInfo(0,"SLEPc successfully started from Fortran\n");
+  *ierr = PetscInfo(NULL,"SLEPc successfully started from Fortran\n");
   if (*ierr) { (void)(*PetscErrorPrintf)("SlepcInitialize:Calling PetscInfo()");return; }
 }

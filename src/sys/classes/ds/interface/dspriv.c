@@ -441,12 +441,12 @@ PetscErrorCode DSSetIdentity(DS ds,DSMatType mat)
 
   PetscCall(DSGetDimensions(ds,&n,&l,NULL,NULL));
   PetscCall(DSGetLeadingDimension(ds,&ld));
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(MatDenseGetArray(ds->omat[mat],&A));
   PetscCall(PetscArrayzero(A+l*ld,ld*(n-l)));
   for (i=l;i<n;i++) A[i+i*ld] = 1.0;
   PetscCall(MatDenseRestoreArray(ds->omat[mat],&A));
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -486,7 +486,7 @@ PetscErrorCode DSOrthogonalize(DS ds,DSMatType mat,PetscInt cols,PetscInt *lindc
   PetscCheck(cols<=n,PetscObjectComm((PetscObject)ds),PETSC_ERR_ARG_WRONG,"Invalid number of columns");
   if (n == 0 || cols == 0) PetscFunctionReturn(PETSC_SUCCESS);
 
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscFPTrapPush(PETSC_FP_TRAP_OFF));
   PetscCall(MatDenseGetArray(ds->omat[mat],&A));
   PetscCall(PetscBLASIntCast(PetscMin(cols,n),&ltau));
@@ -504,7 +504,7 @@ PetscErrorCode DSOrthogonalize(DS ds,DSMatType mat,PetscInt cols,PetscInt *lindc
   if (lindcols) *lindcols = ltau;
   PetscCall(PetscFPTrapPop());
   PetscCall(MatDenseRestoreArray(ds->omat[mat],&A));
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)ds));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -603,7 +603,7 @@ PetscErrorCode DSPseudoOrthogonalize(DS ds,DSMatType mat,PetscInt cols,PetscReal
   n = n - l;
   PetscCheck(cols<=n,PetscObjectComm((PetscObject)ds),PETSC_ERR_ARG_WRONG,"Invalid number of columns");
   if (n == 0 || cols == 0) PetscFunctionReturn(PETSC_SUCCESS);
-  PetscCall(PetscLogEventBegin(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventBegin(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscBLASIntCast(n,&rA_));
   PetscCall(PetscBLASIntCast(ld,&ld_));
   PetscCall(MatDenseGetArray(ds->omat[mat],&A_));
@@ -640,7 +640,7 @@ PetscErrorCode DSPseudoOrthogonalize(DS ds,DSMatType mat,PetscInt cols,PetscReal
     PetscCallLAPACKInfo("LAPACKlascl",LAPACKlascl_("G",&zero,&zero,&nr_abs,&done,&rA_,&one,A+i*ld,&ld_,&info));
   }
   PetscCall(MatDenseRestoreArray(ds->omat[mat],&A_));
-  PetscCall(PetscLogEventEnd(DS_Other,ds,0,0,0));
+  PetscCall(PetscLogEventEnd(DS_Other,ds,NULL,NULL,NULL));
   PetscCall(PetscObjectStateIncrease((PetscObject)ds));
   if (lindcols) *lindcols = cols;
   PetscFunctionReturn(PETSC_SUCCESS);

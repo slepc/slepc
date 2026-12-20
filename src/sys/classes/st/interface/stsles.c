@@ -90,10 +90,10 @@ PetscErrorCode STMatMult(ST st,PetscInt k,Vec x,Vec y)
 
   if (st->state!=ST_STATE_SETUP) PetscCall(STSetUp(st));
   PetscCall(VecLockReadPush(x));
-  PetscCall(PetscLogEventBegin(ST_MatMult,st,x,y,0));
+  PetscCall(PetscLogEventBegin(ST_MatMult,st,x,y,NULL));
   if (!st->T[k]) PetscCall(VecCopy(x,y)); /* T[k]=NULL means identity matrix */
   else PetscCall(MatMult(st->T[k],x,y));
-  PetscCall(PetscLogEventEnd(ST_MatMult,st,x,y,0));
+  PetscCall(PetscLogEventEnd(ST_MatMult,st,x,y,NULL));
   PetscCall(VecLockReadPop(x));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -130,10 +130,10 @@ PetscErrorCode STMatMultTranspose(ST st,PetscInt k,Vec x,Vec y)
 
   if (st->state!=ST_STATE_SETUP) PetscCall(STSetUp(st));
   PetscCall(VecLockReadPush(x));
-  PetscCall(PetscLogEventBegin(ST_MatMultTranspose,st,x,y,0));
+  PetscCall(PetscLogEventBegin(ST_MatMultTranspose,st,x,y,NULL));
   if (!st->T[k]) PetscCall(VecCopy(x,y)); /* T[k]=NULL means identity matrix */
   else PetscCall(MatMultTranspose(st->T[k],x,y));
-  PetscCall(PetscLogEventEnd(ST_MatMultTranspose,st,x,y,0));
+  PetscCall(PetscLogEventEnd(ST_MatMultTranspose,st,x,y,NULL));
   PetscCall(VecLockReadPop(x));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -170,10 +170,10 @@ PetscErrorCode STMatMultHermitianTranspose(ST st,PetscInt k,Vec x,Vec y)
 
   if (st->state!=ST_STATE_SETUP) PetscCall(STSetUp(st));
   PetscCall(VecLockReadPush(x));
-  PetscCall(PetscLogEventBegin(ST_MatMultTranspose,st,x,y,0));
+  PetscCall(PetscLogEventBegin(ST_MatMultTranspose,st,x,y,NULL));
   if (!st->T[k]) PetscCall(VecCopy(x,y)); /* T[k]=NULL means identity matrix */
   else PetscCall(MatMultHermitianTranspose(st->T[k],x,y));
-  PetscCall(PetscLogEventEnd(ST_MatMultTranspose,st,x,y,0));
+  PetscCall(PetscLogEventEnd(ST_MatMultTranspose,st,x,y,NULL));
   PetscCall(VecLockReadPop(x));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -207,10 +207,10 @@ PetscErrorCode STMatSolve(ST st,Vec b,Vec x)
 
   if (st->state!=ST_STATE_SETUP) PetscCall(STSetUp(st));
   PetscCall(VecLockReadPush(b));
-  PetscCall(PetscLogEventBegin(ST_MatSolve,st,b,x,0));
+  PetscCall(PetscLogEventBegin(ST_MatSolve,st,b,x,NULL));
   if (!st->P) PetscCall(VecCopy(b,x)); /* P=NULL means identity matrix */
   else PetscCall(KSPSolve(st->ksp,b,x));
-  PetscCall(PetscLogEventEnd(ST_MatSolve,st,b,x,0));
+  PetscCall(PetscLogEventEnd(ST_MatSolve,st,b,x,NULL));
   PetscCall(VecLockReadPop(b));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -241,10 +241,10 @@ PetscErrorCode STMatMatSolve(ST st,Mat B,Mat X)
   STCheckMatrices(st,1);
 
   if (st->state!=ST_STATE_SETUP) PetscCall(STSetUp(st));
-  PetscCall(PetscLogEventBegin(ST_MatSolve,st,B,X,0));
+  PetscCall(PetscLogEventBegin(ST_MatSolve,st,B,X,NULL));
   if (!st->P) PetscCall(MatCopy(B,X,SAME_NONZERO_PATTERN)); /* P=NULL means identity matrix */
   else PetscCall(KSPMatSolve(st->ksp,B,X));
-  PetscCall(PetscLogEventEnd(ST_MatSolve,st,B,X,0));
+  PetscCall(PetscLogEventEnd(ST_MatSolve,st,B,X,NULL));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -277,10 +277,10 @@ PetscErrorCode STMatSolveTranspose(ST st,Vec b,Vec x)
 
   if (st->state!=ST_STATE_SETUP) PetscCall(STSetUp(st));
   PetscCall(VecLockReadPush(b));
-  PetscCall(PetscLogEventBegin(ST_MatSolveTranspose,st,b,x,0));
+  PetscCall(PetscLogEventBegin(ST_MatSolveTranspose,st,b,x,NULL));
   if (!st->P) PetscCall(VecCopy(b,x)); /* P=NULL means identity matrix */
   else PetscCall(KSPSolveTranspose(st->ksp,b,x));
-  PetscCall(PetscLogEventEnd(ST_MatSolveTranspose,st,b,x,0));
+  PetscCall(PetscLogEventEnd(ST_MatSolveTranspose,st,b,x,NULL));
   PetscCall(VecLockReadPop(b));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -316,7 +316,7 @@ PetscErrorCode STMatSolveHermitianTranspose(ST st,Vec b,Vec x)
 
   if (st->state!=ST_STATE_SETUP) PetscCall(STSetUp(st));
   PetscCall(VecLockReadPush(b));
-  PetscCall(PetscLogEventBegin(ST_MatSolveTranspose,st,b,x,0));
+  PetscCall(PetscLogEventBegin(ST_MatSolveTranspose,st,b,x,NULL));
   if (!st->P) PetscCall(VecCopy(b,x)); /* P=NULL means identity matrix */
   else {
     PetscCall(VecDuplicate(b,&w));
@@ -326,7 +326,7 @@ PetscErrorCode STMatSolveHermitianTranspose(ST st,Vec b,Vec x)
     PetscCall(VecDestroy(&w));
     PetscCall(VecConjugate(x));
   }
-  PetscCall(PetscLogEventEnd(ST_MatSolveTranspose,st,b,x,0));
+  PetscCall(PetscLogEventEnd(ST_MatSolveTranspose,st,b,x,NULL));
   PetscCall(VecLockReadPop(b));
   PetscFunctionReturn(PETSC_SUCCESS);
 }
