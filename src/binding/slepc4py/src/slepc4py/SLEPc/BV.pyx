@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class BVType(object):
+class BVType(StrEnum):
     r"""
     BV type.
 
@@ -23,7 +23,7 @@ class BVType(object):
     TENSOR     = S_(BVTENSOR)
 
 
-class BVOrthogType(object):
+class BVOrthogType(IntEnum):
     """
     BV orthogonalization types.
 
@@ -38,7 +38,7 @@ class BVOrthogType(object):
     MGS = BV_ORTHOG_MGS
 
 
-class BVOrthogRefineType(object):
+class BVOrthogRefineType(IntEnum):
     """
     BV orthogonalization refinement types.
 
@@ -55,7 +55,7 @@ class BVOrthogRefineType(object):
     ALWAYS   = BV_ORTHOG_REFINE_ALWAYS
 
 
-class BVOrthogBlockType(object):
+class BVOrthogBlockType(IntEnum):
     """
     BV block-orthogonalization types.
 
@@ -76,7 +76,7 @@ class BVOrthogBlockType(object):
     SVQB     = BV_ORTHOG_BLOCK_SVQB
 
 
-class BVMatMultType(object):
+class BVMatMultType(IntEnum):
     """
     BV mat-mult types.
 
@@ -91,7 +91,7 @@ class BVMatMultType(object):
     MAT      = BV_MATMULT_MAT
 
 
-class BVSVDMethod(object):
+class BVSVDMethod(IntEnum):
     """
     BV methods for computing the SVD.
 
@@ -705,7 +705,7 @@ cdef class BV(Object):
         cdef SlepcBVOrthogBlockType val3 = BV_ORTHOG_BLOCK_GS
         cdef PetscReal rval = PETSC_DEFAULT
         CHKERR(BVGetOrthogonalization(self.bv, &val1, &val2, &rval, &val3))
-        return (val1, val2, toReal(rval), val3)
+        return (self.OrthogType(<int>val1), self.OrthogRefineType(<int>val2), toReal(rval), self.OrthogBlockType(<int>val3))
 
     def setOrthogonalization(
         self,
@@ -780,7 +780,7 @@ cdef class BV(Object):
         """
         cdef SlepcBVMatMultType val = BV_MATMULT_MAT
         CHKERR(BVGetMatMultMethod(self.bv, &val))
-        return val
+        return self.MatMultType(<int>val)
 
     def setMatMultMethod(self, method: MatMultType) -> None:
         """

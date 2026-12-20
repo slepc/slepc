@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class STType(object):
+class STType(StrEnum):
     """
     ST type.
 
@@ -23,7 +23,7 @@ class STType(object):
     SHELL   = S_(STSHELL)
 
 
-class STMatMode(object):
+class STMatMode(IntEnum):
     r"""
     ST matrix mode.
 
@@ -41,7 +41,7 @@ class STMatMode(object):
     SHELL   = ST_MATMODE_SHELL
 
 
-class STFilterType(object):
+class STFilterType(IntEnum):
     """
     ST filter type.
 
@@ -56,7 +56,7 @@ class STFilterType(object):
     CHEBYSHEV = ST_FILTER_CHEBYSHEV
 
 
-class STFilterDamping(object):
+class STFilterDamping(IntEnum):
     """
     ST filter damping.
 
@@ -496,7 +496,7 @@ cdef class ST(Object):
         """
         cdef SlepcSTMatMode val = ST_MATMODE_INPLACE
         CHKERR(STGetMatMode(self.st, &val))
-        return val
+        return self.MatMode(<int>val)
 
     def setMatrices(self, operators: list[Mat]) -> None:
         """
@@ -612,7 +612,7 @@ cdef class ST(Object):
         """
         cdef PetscMatStructure val = MAT_DIFFERENT_NONZERO_PATTERN
         CHKERR(STGetMatStructure(self.st, &val))
-        return val
+        return Mat.Structure(<int>val)
 
     def setKSP(self, KSP ksp) -> None:
         """
@@ -791,7 +791,7 @@ cdef class ST(Object):
             CHKERR(STGetSplitPreconditionerTerm(self.st, k, &mat))
             A = Mat(); A.mat = mat; CHKERR(PetscINCREF(A.obj))
             operators.append(A)
-        return (operators, cstructure)
+        return (operators, Mat.Structure(<int>cstructure))
 
     #
 
@@ -1028,7 +1028,7 @@ cdef class ST(Object):
         cdef SlepcSTFilterType val = filter_type
         CHKERR(STFilterSetType(self.st, val))
 
-    def getFilterType(self) -> FilterType:
+    def getFilterType(self) -> FilterType | None:
         """
         Get the method to be used to build the polynomial filter.
 
@@ -1045,7 +1045,7 @@ cdef class ST(Object):
         """
         cdef SlepcSTFilterType val = ST_FILTER_FILTLAN
         CHKERR(STFilterGetType(self.st, &val))
-        return val
+        return self.FilterType(<int>val) if val else None
 
     def setFilterInterval(self, inta: float, intb: float) -> None:
         """
@@ -1230,7 +1230,7 @@ cdef class ST(Object):
         """
         cdef SlepcSTFilterDamping val = ST_FILTER_DAMPING_NONE
         CHKERR(STFilterGetDamping(self.st, &val))
-        return val
+        return self.FilterDamping(<int>val)
 
     #
 

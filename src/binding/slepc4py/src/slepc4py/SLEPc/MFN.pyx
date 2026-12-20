@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class MFNType(object):
+class MFNType(StrEnum):
     """
     MFN type.
 
@@ -17,7 +17,7 @@ class MFNType(object):
     CRAM     = S_(MFNCRAM)
 
 
-class MFNConvergedReason(object):
+class MFNConvergedReason(IntEnum):
     """
     MFN convergence reasons.
 
@@ -625,7 +625,7 @@ cdef class MFN(Object):
         """
         cdef SlepcMFNConvergedReason val = MFN_CONVERGED_ITERATING
         CHKERR(MFNGetConvergedReason(self.mfn, &val))
-        return val
+        return self.ConvergedReason(<int>val)
 
     def setErrorIfNotConverged(self, flg: bool = True) -> None:
         """

@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class DSType(object):
+class DSType(StrEnum):
     """
     DS type.
 
@@ -34,7 +34,7 @@ class DSType(object):
     NEP     = S_(DSNEP)
 
 
-class DSStateType(object):
+class DSStateType(IntEnum):
     """
     DS state types.
 
@@ -53,7 +53,7 @@ class DSStateType(object):
     TRUNCATED    = DS_STATE_TRUNCATED
 
 
-class DSMatType(object):
+class DSMatType(IntEnum):
     """
     To refer to one of the matrices stored internally in DS.
 
@@ -88,7 +88,7 @@ class DSMatType(object):
     W  = DS_MAT_W
 
 
-class DSParallelType(object):
+class DSParallelType(IntEnum):
     """
     Indicates the parallel mode that the direct solver will use.
 
@@ -431,7 +431,7 @@ cdef class DS(Object):
         """
         cdef SlepcDSStateType val = DS_STATE_RAW
         CHKERR(DSGetState(self.ds, &val))
-        return val
+        return self.StateType(<int>val)
 
     def setParallel(self, pmode: ParallelType) -> None:
         """
@@ -468,7 +468,7 @@ cdef class DS(Object):
         """
         cdef SlepcDSParallelType val = DS_PARALLEL_REDUNDANT
         CHKERR(DSGetParallel(self.ds, &val))
-        return val
+        return self.ParallelType(<int>val)
 
     def setDimensions(self, n: int | None = None, l: int | None = None, k: int | None = None) -> None:
         """

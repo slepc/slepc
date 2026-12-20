@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class PEPType(object):
+class PEPType(StrEnum):
     """
     PEP type.
 
@@ -23,7 +23,7 @@ class PEPType(object):
     CISS     = S_(PEPCISS)
 
 
-class PEPProblemType(object):
+class PEPProblemType(IntEnum):
     """
     PEP problem type.
 
@@ -44,7 +44,7 @@ class PEPProblemType(object):
     GYROSCOPIC = PEP_GYROSCOPIC
 
 
-class PEPWhich(object):
+class PEPWhich(IntEnum):
     """
     PEP desired part of spectrum.
 
@@ -77,7 +77,7 @@ class PEPWhich(object):
     USER               = PEP_WHICH_USER
 
 
-class PEPBasis(object):
+class PEPBasis(IntEnum):
     """
     PEP basis type for the representation of the polynomial.
 
@@ -100,7 +100,7 @@ class PEPBasis(object):
     HERMITE    = PEP_BASIS_HERMITE
 
 
-class PEPScale(object):
+class PEPScale(IntEnum):
     """
     PEP scaling strategy.
 
@@ -119,7 +119,7 @@ class PEPScale(object):
     BOTH     = PEP_SCALE_BOTH
 
 
-class PEPRefine(object):
+class PEPRefine(IntEnum):
     """
     PEP refinement strategy.
 
@@ -136,7 +136,7 @@ class PEPRefine(object):
     MULTIPLE = PEP_REFINE_MULTIPLE
 
 
-class PEPRefineScheme(object):
+class PEPRefineScheme(IntEnum):
     """
     PEP scheme for solving linear systems during iterative refinement.
 
@@ -153,7 +153,7 @@ class PEPRefineScheme(object):
     EXPLICIT = PEP_REFINE_SCHEME_EXPLICIT
 
 
-class PEPExtract(object):
+class PEPExtract(IntEnum):
     """
     PEP extraction strategy used.
 
@@ -175,7 +175,7 @@ class PEPExtract(object):
     STRUCTURED = PEP_EXTRACT_STRUCTURED
 
 
-class PEPErrorType(object):
+class PEPErrorType(IntEnum):
     """
     PEP error type to assess accuracy of computed solutions.
 
@@ -192,7 +192,7 @@ class PEPErrorType(object):
     BACKWARD = PEP_ERROR_BACKWARD
 
 
-class PEPConv(object):
+class PEPConv(IntEnum):
     """
     PEP convergence test.
 
@@ -211,7 +211,7 @@ class PEPConv(object):
     USER = PEP_CONV_USER
 
 
-class PEPStop(object):
+class PEPStop(IntEnum):
     """
     PEP stopping test.
 
@@ -226,7 +226,7 @@ class PEPStop(object):
     USER  = PEP_STOP_USER
 
 
-class PEPConvergedReason(object):
+class PEPConvergedReason(IntEnum):
     """
     PEP convergence reasons.
 
@@ -250,7 +250,7 @@ class PEPConvergedReason(object):
     ITERATING              = PEP_CONVERGED_ITERATING
 
 
-class PEPJDProjection(object):
+class PEPJDProjection(IntEnum):
     """
     PEP type of projection to be used in the Jacobi-Davidson solver.
 
@@ -265,7 +265,7 @@ class PEPJDProjection(object):
     ORTHOGONAL = PEP_JD_PROJECTION_ORTHOGONAL
 
 
-class PEPCISSExtraction(object):
+class PEPCISSExtraction(IntEnum):
     """
     PEP CISS extraction technique.
 
@@ -533,7 +533,7 @@ cdef class PEP(Object):
         """
         cdef SlepcPEPBasis val = PEP_BASIS_MONOMIAL
         CHKERR(PEPGetBasis(self.pep, &val))
-        return val
+        return self.Basis(<int>val)
 
     def setBasis(self, basis: Basis) -> None:
         r"""
@@ -564,7 +564,7 @@ cdef class PEP(Object):
         cdef SlepcPEPBasis val = basis
         CHKERR(PEPSetBasis(self.pep, val))
 
-    def getProblemType(self) -> ProblemType:
+    def getProblemType(self) -> ProblemType | None:
         """
         Get the problem type from the PEP object.
 
@@ -581,7 +581,7 @@ cdef class PEP(Object):
         """
         cdef SlepcPEPProblemType val = PEP_GENERAL
         CHKERR(PEPGetProblemType(self.pep, &val))
-        return val
+        return self.ProblemType(<int>val) if val else None
 
     def setProblemType(self, problem_type: ProblemType) -> None:
         """
@@ -613,7 +613,7 @@ cdef class PEP(Object):
         cdef SlepcPEPProblemType val = problem_type
         CHKERR(PEPSetProblemType(self.pep, val))
 
-    def getWhichEigenpairs(self) -> Which:
+    def getWhichEigenpairs(self) -> Which | None:
         """
         Get which portion of the spectrum is to be sought.
 
@@ -630,7 +630,7 @@ cdef class PEP(Object):
         """
         cdef SlepcPEPWhich val = PEP_LARGEST_MAGNITUDE
         CHKERR(PEPGetWhichEigenpairs(self.pep, &val))
-        return val
+        return self.Which(<int>val) if val else None
 
     def setWhichEigenpairs(self, which: Which) -> None:
         """
@@ -849,7 +849,7 @@ cdef class PEP(Object):
         """
         cdef SlepcPEPConv conv = PEP_CONV_REL
         CHKERR(PEPGetConvergenceTest(self.pep, &conv))
-        return conv
+        return self.Conv(<int>conv)
 
     def setConvergenceTest(self, conv: Conv) -> None:
         """
@@ -870,7 +870,7 @@ cdef class PEP(Object):
         cdef SlepcPEPConv tconv = conv
         CHKERR(PEPSetConvergenceTest(self.pep, tconv))
 
-    def getRefine(self) -> tuple[Refine, int, float, int, RefineScheme]:
+    def getRefine(self) -> tuple[Refine, int, float, int, RefineScheme | None]:
         """
         Get the refinement strategy used by the PEP object.
 
@@ -899,7 +899,13 @@ cdef class PEP(Object):
         cdef PetscInt its = PETSC_DEFAULT
         cdef SlepcPEPRefineScheme scheme = PEP_REFINE_SCHEME_MBE
         CHKERR(PEPGetRefine(self.pep, &ref, &npart, &tol, &its, &scheme))
-        return (ref, toInt(npart), toReal(tol), toInt(its), scheme)
+        return (
+            self.Refine(<int>ref),
+            toInt(npart),
+            toReal(tol),
+            toInt(its),
+            self.RefineScheme(<int>scheme) if scheme else None,
+        )
 
     def setRefine(
         self,
@@ -990,7 +996,7 @@ cdef class PEP(Object):
         cdef SlepcPEPExtract val = extract
         CHKERR(PEPSetExtract(self.pep, val))
 
-    def getExtract(self) -> Extract:
+    def getExtract(self) -> Extract | None:
         """
         Get the extraction technique used by the `PEP` object.
 
@@ -1007,7 +1013,7 @@ cdef class PEP(Object):
         """
         cdef SlepcPEPExtract val = PEP_EXTRACT_NONE
         CHKERR(PEPGetExtract(self.pep, &val))
-        return val
+        return self.Extract(<int>val) if val else None
 
     def getTrackAll(self) -> bool:
         """
@@ -1213,7 +1219,7 @@ cdef class PEP(Object):
                 CHKERR(VecSet(Dr.vec, 1.0))
         CHKERR(VecDestroy(&vecl))
         CHKERR(VecDestroy(&vecr))
-        return (scale, toReal(alpha), toInt(its), toReal(lbda))
+        return (self.Scale(<int>scale), toReal(alpha), toInt(its), toReal(lbda))
 
     def setScale(
         self,
@@ -1698,7 +1704,7 @@ cdef class PEP(Object):
         """
         cdef SlepcPEPConvergedReason val = PEP_CONVERGED_ITERATING
         CHKERR(PEPGetConvergedReason(self.pep, &val))
-        return val
+        return self.ConvergedReason(<int>val)
 
     def getConverged(self) -> int:
         """
@@ -2721,7 +2727,7 @@ cdef class PEP(Object):
         """
         cdef SlepcPEPJDProjection val = PEP_JD_PROJECTION_HARMONIC
         CHKERR(PEPJDGetProjection(self.pep, &val))
-        return val
+        return self.JDProjection(<int>val)
 
     #
 
@@ -2760,7 +2766,7 @@ cdef class PEP(Object):
         """
         cdef SlepcPEPCISSExtraction val = PEP_CISS_EXTRACTION_RITZ
         CHKERR(PEPCISSGetExtraction(self.pep, &val))
-        return val
+        return self.CISSExtraction(<int>val)
 
     def setCISSSizes(
         self,
@@ -2971,7 +2977,7 @@ cdef class PEP(Object):
 
     property problem_type:
         """The type of the eigenvalue problem."""
-        def __get__(self) -> ProblemType:
+        def __get__(self) -> ProblemType | None:
             return self.getProblemType()
 
         def __set__(self, value):
@@ -2979,7 +2985,7 @@ cdef class PEP(Object):
 
     property which:
         """The portion of the spectrum to be sought."""
-        def __get__(self) -> Which:
+        def __get__(self) -> Which | None:
             return self.getWhichEigenpairs()
 
         def __set__(self, value):
@@ -2995,7 +3001,7 @@ cdef class PEP(Object):
 
     property extract:
         """The type of extraction technique to be employed."""
-        def __get__(self) -> Extract:
+        def __get__(self) -> Extract | None:
             return self.getExtract()
 
         def __set__(self, value):

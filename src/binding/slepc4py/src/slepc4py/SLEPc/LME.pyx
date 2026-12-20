@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class LMEType(object):
+class LMEType(StrEnum):
     """
     LME type.
 
@@ -13,7 +13,7 @@ class LMEType(object):
     KRYLOV   = S_(LMEKRYLOV)
 
 
-class LMEConvergedReason(object):
+class LMEConvergedReason(IntEnum):
     """
     LME convergence reasons.
 
@@ -33,7 +33,7 @@ class LMEConvergedReason(object):
     ITERATING           = LME_CONVERGED_ITERATING
 
 
-class LMEProblemType(object):
+class LMEProblemType(IntEnum):
     """
     LME problem type.
 
@@ -223,7 +223,7 @@ cdef class LME(Object):
         """
         cdef SlepcLMEProblemType val = LME_LYAPUNOV
         CHKERR(LMEGetProblemType(self.lme, &val))
-        return val
+        return self.ProblemType(<int>val)
 
     def setCoefficients(self, Mat A, Mat B = None, Mat D = None, Mat E = None) -> None:
         """
@@ -798,7 +798,7 @@ cdef class LME(Object):
         """
         cdef SlepcLMEConvergedReason val = LME_CONVERGED_ITERATING
         CHKERR(LMEGetConvergedReason(self.lme, &val))
-        return val
+        return self.ConvergedReason(<int>val)
 
     def setErrorIfNotConverged(self, flg: bool = True) -> None:
         """

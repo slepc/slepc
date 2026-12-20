@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class NEPType(object):
+class NEPType(StrEnum):
     """
     NEP type.
 
@@ -23,7 +23,7 @@ class NEPType(object):
     INTERPOL = S_(NEPINTERPOL)
 
 
-class NEPProblemType(object):
+class NEPProblemType(IntEnum):
     """
     NEP problem type.
 
@@ -38,7 +38,7 @@ class NEPProblemType(object):
     RATIONAL = NEP_RATIONAL
 
 
-class NEPErrorType(object):
+class NEPErrorType(IntEnum):
     """
     NEP error type to assess accuracy of computed solutions.
 
@@ -55,7 +55,7 @@ class NEPErrorType(object):
     BACKWARD = NEP_ERROR_BACKWARD
 
 
-class NEPWhich(object):
+class NEPWhich(IntEnum):
     """
     NEP desired part of spectrum.
 
@@ -88,7 +88,7 @@ class NEPWhich(object):
     USER               = NEP_WHICH_USER
 
 
-class NEPConvergedReason(object):
+class NEPConvergedReason(IntEnum):
     """
     NEP convergence reasons.
 
@@ -115,7 +115,7 @@ class NEPConvergedReason(object):
     ITERATING                   = NEP_CONVERGED_ITERATING
 
 
-class NEPRefine(object):
+class NEPRefine(IntEnum):
     """
     NEP refinement strategy.
 
@@ -132,7 +132,7 @@ class NEPRefine(object):
     MULTIPLE = NEP_REFINE_MULTIPLE
 
 
-class NEPRefineScheme(object):
+class NEPRefineScheme(IntEnum):
     """
     NEP scheme for solving linear systems during iterative refinement.
 
@@ -149,7 +149,7 @@ class NEPRefineScheme(object):
     EXPLICIT = NEP_REFINE_SCHEME_EXPLICIT
 
 
-class NEPConv(object):
+class NEPConv(IntEnum):
     """
     NEP convergence test.
 
@@ -168,7 +168,7 @@ class NEPConv(object):
     USER = NEP_CONV_USER
 
 
-class NEPStop(object):
+class NEPStop(IntEnum):
     """
     NEP stopping test.
 
@@ -183,7 +183,7 @@ class NEPStop(object):
     USER  = NEP_STOP_USER
 
 
-class NEPCISSExtraction(object):
+class NEPCISSExtraction(IntEnum):
     """
     NEP CISS extraction technique.
 
@@ -430,7 +430,7 @@ cdef class NEP(Object):
         """
         CHKERR(NEPSetFromOptions(self.nep))
 
-    def getProblemType(self) -> ProblemType:
+    def getProblemType(self) -> ProblemType | None:
         """
         Get the problem type from the `NEP` object.
 
@@ -447,7 +447,7 @@ cdef class NEP(Object):
         """
         cdef SlepcNEPProblemType val = NEP_GENERAL
         CHKERR(NEPGetProblemType(self.nep, &val))
-        return val
+        return self.ProblemType(<int>val) if val else None
 
     def setProblemType(self, problem_type: ProblemType) -> None:
         """
@@ -474,7 +474,7 @@ cdef class NEP(Object):
         cdef SlepcNEPProblemType val = problem_type
         CHKERR(NEPSetProblemType(self.nep, val))
 
-    def getWhichEigenpairs(self) -> Which:
+    def getWhichEigenpairs(self) -> Which | None:
         """
         Get which portion of the spectrum is to be sought.
 
@@ -491,7 +491,7 @@ cdef class NEP(Object):
         """
         cdef SlepcNEPWhich val = NEP_LARGEST_MAGNITUDE
         CHKERR(NEPGetWhichEigenpairs(self.nep, &val))
-        return val
+        return self.Which(<int>val) if val else None
 
     def setWhichEigenpairs(self, which: Which) -> None:
         """
@@ -649,7 +649,7 @@ cdef class NEP(Object):
         """
         cdef SlepcNEPConv conv = NEP_CONV_REL
         CHKERR(NEPGetConvergenceTest(self.nep, &conv))
-        return conv
+        return self.Conv(<int>conv)
 
     def setConvergenceTest(self, conv: Conv) -> None:
         """
@@ -670,7 +670,7 @@ cdef class NEP(Object):
         cdef SlepcNEPConv tconv = conv
         CHKERR(NEPSetConvergenceTest(self.nep, tconv))
 
-    def getRefine(self) -> tuple[Refine, int, float, int, RefineScheme]:
+    def getRefine(self) -> tuple[Refine, int, float, int, RefineScheme | None]:
         """
         Get the refinement strategy used by the NEP object.
 
@@ -699,7 +699,13 @@ cdef class NEP(Object):
         cdef PetscInt its = PETSC_DEFAULT
         cdef SlepcNEPRefineScheme scheme = NEP_REFINE_SCHEME_MBE
         CHKERR(NEPGetRefine(self.nep, &ref, &npart, &tol, &its, &scheme))
-        return (ref, toInt(npart), toReal(tol), toInt(its), scheme)
+        return (
+            self.Refine(<int>ref),
+            toInt(npart),
+            toReal(tol),
+            toInt(its),
+            self.RefineScheme(<int>scheme) if scheme else None,
+        )
 
     def setRefine(
         self,
@@ -1261,7 +1267,7 @@ cdef class NEP(Object):
         """
         cdef SlepcNEPConvergedReason val = NEP_CONVERGED_ITERATING
         CHKERR(NEPGetConvergedReason(self.nep, &val))
-        return val
+        return self.ConvergedReason(<int>val)
 
     def getConverged(self) -> int:
         """
@@ -1729,7 +1735,7 @@ cdef class NEP(Object):
             f = FN();  f.fn = fn;   CHKERR(PetscINCREF(f.obj))
             matrices.append(A)
             functions.append(f)
-        return (matrices, functions, mstr)
+        return (matrices, functions, Mat.Structure(<int>mstr))
 
     def setSplitPreconditioner(
         self,
@@ -1791,7 +1797,7 @@ cdef class NEP(Object):
             CHKERR(NEPGetSplitPreconditionerTerm(self.nep, i, &mat))
             P = Mat(); P.mat = mat; CHKERR(PetscINCREF(P.obj))
             matrices.append(P)
-        return (matrices, mstr)
+        return (matrices, Mat.Structure(<int>mstr))
 
     def getTwoSided(self) -> bool:
         """
@@ -2821,7 +2827,7 @@ cdef class NEP(Object):
         """
         cdef SlepcNEPCISSExtraction val = NEP_CISS_EXTRACTION_RITZ
         CHKERR(NEPCISSGetExtraction(self.nep, &val))
-        return val
+        return self.CISSExtraction(<int>val)
 
     def setCISSSizes(
         self,
@@ -3030,7 +3036,7 @@ cdef class NEP(Object):
 
     property problem_type:
         """The problem type from the NEP object."""
-        def __get__(self) -> ProblemType:
+        def __get__(self) -> ProblemType | None:
             return self.getProblemType()
 
         def __set__(self, value):
@@ -3038,7 +3044,7 @@ cdef class NEP(Object):
 
     property which:
         """The portion of the spectrum to be sought."""
-        def __get__(self) -> Which:
+        def __get__(self) -> Which | None:
             return self.getWhichEigenpairs()
 
         def __set__(self, value):

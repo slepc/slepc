@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class EPSType(object):
+class EPSType(StrEnum):
     """
     EPS type.
 
@@ -59,7 +59,7 @@ class EPSType(object):
     CHASE        = S_(EPSCHASE)
 
 
-class EPSProblemType(object):
+class EPSProblemType(IntEnum):
     """
     EPS problem type.
 
@@ -89,7 +89,7 @@ class EPSProblemType(object):
     LREP   = EPS_LREP
 
 
-class EPSExtraction(object):
+class EPSExtraction(IntEnum):
     """
     EPS extraction technique.
 
@@ -115,7 +115,7 @@ class EPSExtraction(object):
     REFINED_HARMONIC  = EPS_REFINED_HARMONIC
 
 
-class EPSBalance(object):
+class EPSBalance(IntEnum):
     """
     EPS type of balancing used for non-Hermitian problems.
 
@@ -134,7 +134,7 @@ class EPSBalance(object):
     USER    = EPS_BALANCE_USER
 
 
-class EPSErrorType(object):
+class EPSErrorType(IntEnum):
     """
     EPS error type to assess accuracy of computed solutions.
 
@@ -151,7 +151,7 @@ class EPSErrorType(object):
     BACKWARD = EPS_ERROR_BACKWARD
 
 
-class EPSWhich(object):
+class EPSWhich(IntEnum):
     """
     EPS desired part of spectrum.
 
@@ -184,7 +184,7 @@ class EPSWhich(object):
     USER               = EPS_WHICH_USER
 
 
-class EPSConv(object):
+class EPSConv(IntEnum):
     """
     EPS convergence test.
 
@@ -203,7 +203,7 @@ class EPSConv(object):
     USER = EPS_CONV_USER
 
 
-class EPSStop(object):
+class EPSStop(IntEnum):
     """
     EPS stopping test.
 
@@ -220,7 +220,7 @@ class EPSStop(object):
     THRESHOLD = EPS_STOP_THRESHOLD
 
 
-class EPSConvergedReason(object):
+class EPSConvergedReason(IntEnum):
     """
     EPS convergence reasons.
 
@@ -244,7 +244,7 @@ class EPSConvergedReason(object):
     ITERATING              = EPS_CONVERGED_ITERATING
 
 
-class EPSPowerShiftType(object):
+class EPSPowerShiftType(IntEnum):
     """
     EPS Power shift type.
 
@@ -261,7 +261,7 @@ class EPSPowerShiftType(object):
     WILKINSON = EPS_POWER_SHIFT_WILKINSON
 
 
-class EPSKrylovSchurBSEType(object):
+class EPSKrylovSchurBSEType(IntEnum):
     """
     EPS Krylov-Schur method for BSE problems.
 
@@ -278,7 +278,7 @@ class EPSKrylovSchurBSEType(object):
     PROJECTEDBSE = EPS_KRYLOVSCHUR_BSE_PROJECTEDBSE
 
 
-class EPSKrylovSchurLREPType(object):
+class EPSKrylovSchurLREPType(IntEnum):
     """
     EPS Krylov-Schur method for LREP problems.
 
@@ -293,7 +293,7 @@ class EPSKrylovSchurLREPType(object):
     ZHONG = EPS_KRYLOVSCHUR_LREP_ZHONG
 
 
-class EPSLanczosReorthogType(object):
+class EPSLanczosReorthogType(IntEnum):
     """
     EPS Lanczos reorthogonalization type.
 
@@ -316,7 +316,7 @@ class EPSLanczosReorthogType(object):
     DELAYED   = EPS_LANCZOS_REORTHOG_DELAYED
 
 
-class EPSCISSQuadRule(object):
+class EPSCISSQuadRule(IntEnum):
     """
     EPS CISS quadrature rule.
 
@@ -331,7 +331,7 @@ class EPSCISSQuadRule(object):
     CHEBYSHEV   = EPS_CISS_QUADRULE_CHEBYSHEV
 
 
-class EPSCISSExtraction(object):
+class EPSCISSExtraction(IntEnum):
     """
     EPS CISS extraction technique.
 
@@ -346,7 +346,7 @@ class EPSCISSExtraction(object):
     HANKEL = EPS_CISS_EXTRACTION_HANKEL
 
 
-class EPSCISSStrategy(object):
+class EPSCISSStrategy(IntEnum):
     """
     EPS CISS strategy to solve the linear systems.
 
@@ -600,7 +600,7 @@ cdef class EPS(Object):
 
     #
 
-    def getProblemType(self) -> ProblemType:
+    def getProblemType(self) -> ProblemType | None:
         """
         Get the problem type from the EPS object.
 
@@ -617,7 +617,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSProblemType val = EPS_NHEP
         CHKERR(EPSGetProblemType(self.eps, &val))
-        return val
+        return self.ProblemType(<int>val) if val else None
 
     def setProblemType(self, problem_type: ProblemType) -> None:
         """
@@ -763,7 +763,7 @@ cdef class EPS(Object):
         cdef PetscInt ival = 0
         cdef PetscReal rval = 0
         CHKERR(EPSGetBalance(self.eps, &val, &ival, &rval))
-        return (val, toInt(ival), toReal(rval))
+        return (self.Balance(<int>val), toInt(ival), toReal(rval))
 
     def setBalance(
         self,
@@ -832,7 +832,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSExtraction val = EPS_RITZ
         CHKERR(EPSGetExtraction(self.eps, &val))
-        return val
+        return self.Extraction(<int>val)
 
     def setExtraction(self, extraction: Extraction) -> None:
         """
@@ -862,7 +862,7 @@ cdef class EPS(Object):
         cdef SlepcEPSExtraction val = extraction
         CHKERR(EPSSetExtraction(self.eps, val))
 
-    def getWhichEigenpairs(self) -> Which:
+    def getWhichEigenpairs(self) -> Which | None:
         """
         Get which portion of the spectrum is to be sought.
 
@@ -879,7 +879,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSWhich val = EPS_LARGEST_MAGNITUDE
         CHKERR(EPSGetWhichEigenpairs(self.eps, &val))
-        return val
+        return self.Which(<int>val) if val else None
 
     def setWhichEigenpairs(self, which: Which) -> None:
         """
@@ -1242,7 +1242,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSConv conv = EPS_CONV_REL
         CHKERR(EPSGetConvergenceTest(self.eps, &conv))
-        return conv
+        return self.Conv(<int>conv)
 
     def setConvergenceTest(self, conv: Conv) -> None:
         """
@@ -2154,7 +2154,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSConvergedReason val = EPS_CONVERGED_ITERATING
         CHKERR(EPSGetConvergedReason(self.eps, &val))
-        return val
+        return self.ConvergedReason(<int>val)
 
     def getConverged(self) -> int:
         """
@@ -2584,7 +2584,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSPowerShiftType val = EPS_POWER_SHIFT_CONSTANT
         CHKERR(EPSPowerGetShiftType(self.eps, &val))
-        return val
+        return self.PowerShiftType(<int>val)
 
     def setArnoldiDelayed(self, delayed: bool = True) -> None:
         """
@@ -2656,7 +2656,7 @@ cdef class EPS(Object):
         cdef SlepcEPSLanczosReorthogType val = reorthog
         CHKERR(EPSLanczosSetReorthog(self.eps, val))
 
-    def getLanczosReorthogType(self) -> LanczosReorthogType:
+    def getLanczosReorthogType(self) -> LanczosReorthogType | None:
         """
         Get the type of reorthogonalization used during the Lanczos iteration.
 
@@ -2674,7 +2674,7 @@ cdef class EPS(Object):
         cdef SlepcEPSLanczosReorthogType val = \
             EPS_LANCZOS_REORTHOG_LOCAL
         CHKERR(EPSLanczosGetReorthog(self.eps, &val))
-        return val
+        return self.LanczosReorthogType(<int>val) if val != <SlepcEPSLanczosReorthogType>-1 else None
 
     #
 
@@ -2719,7 +2719,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSKrylovSchurBSEType val = EPS_KRYLOVSCHUR_BSE_SHAO
         CHKERR(EPSKrylovSchurGetBSEType(self.eps, &val))
-        return val
+        return self.KrylovSchurBSEType(<int>val)
 
     def setKrylovSchurLREPType(self, lrep: KrylovSchurLREPType) -> None:
         """
@@ -2762,7 +2762,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSKrylovSchurLREPType val = EPS_KRYLOVSCHUR_LREP_TENG
         CHKERR(EPSKrylovSchurGetLREPType(self.eps, &val))
-        return val
+        return self.KrylovSchurLREPType(<int>val)
 
     def setKrylovSchurRestart(self, keep: float) -> None:
         """
@@ -4222,7 +4222,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSCISSExtraction val = EPS_CISS_EXTRACTION_RITZ
         CHKERR(EPSCISSGetExtraction(self.eps, &val))
-        return val
+        return self.CISSExtraction(<int>val)
 
     def setCISSQuadRule(self, quad: CISSQuadRule) -> None:
         """
@@ -4242,7 +4242,7 @@ cdef class EPS(Object):
         cdef SlepcEPSCISSQuadRule val = quad
         CHKERR(EPSCISSSetQuadRule(self.eps, val))
 
-    def getCISSQuadRule(self) -> CISSQuadRule:
+    def getCISSQuadRule(self) -> CISSQuadRule | None:
         """
         Get the quadrature rule used in the CISS solver.
 
@@ -4259,7 +4259,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSCISSQuadRule val = EPS_CISS_QUADRULE_TRAPEZOIDAL
         CHKERR(EPSCISSGetQuadRule(self.eps, &val))
-        return val
+        return self.CISSQuadRule(<int>val) if val else None
 
     def setCISSStrategy(self, strategy: CISSStrategy) -> None:
         """
@@ -4289,7 +4289,7 @@ cdef class EPS(Object):
         cdef SlepcEPSCISSStrategy val = strategy
         CHKERR(EPSCISSSetStrategy(self.eps, val))
 
-    def getCISSStrategy(self) -> CISSStrategy:
+    def getCISSStrategy(self) -> CISSStrategy | None:
         """
         Get the strategy for linear solves used in the CISS solver.
 
@@ -4306,7 +4306,7 @@ cdef class EPS(Object):
         """
         cdef SlepcEPSCISSStrategy val = EPS_CISS_STRATEGY_USEST
         CHKERR(EPSCISSGetStrategy(self.eps, &val))
-        return val
+        return self.CISSStrategy(<int>val) if val else None
 
     def setCISSSizes(
         self,
@@ -4538,7 +4538,7 @@ cdef class EPS(Object):
     #
     property problem_type:
         """The type of the eigenvalue problem."""
-        def __get__(self) -> ProblemType:
+        def __get__(self) -> ProblemType | None:
             return self.getProblemType()
 
         def __set__(self, value):
@@ -4554,7 +4554,7 @@ cdef class EPS(Object):
 
     property which:
         """The portion of the spectrum to be sought."""
-        def __get__(self) -> Which:
+        def __get__(self) -> Which | None:
             return self.getWhichEigenpairs()
 
         def __set__(self, value):

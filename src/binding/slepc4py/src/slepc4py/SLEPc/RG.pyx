@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class RGType(object):
+class RGType(StrEnum):
     """
     RG type.
 
@@ -19,7 +19,7 @@ class RGType(object):
     RING       = S_(RGRING)
 
 
-class RGQuadRule(object):
+class RGQuadRule(IntEnum):
     """
     RG quadrature rule for contour integral methods.
 

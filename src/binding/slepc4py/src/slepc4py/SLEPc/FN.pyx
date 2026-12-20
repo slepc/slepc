@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 
-class FNType(object):
+class FNType(StrEnum):
     r"""
     FN type.
 
@@ -25,7 +25,7 @@ class FNType(object):
     INVSQRT  = S_(FNINVSQRT)
 
 
-class FNCombineType(object):
+class FNCombineType(IntEnum):
     """
     FN type of combination of child functions.
 
@@ -44,7 +44,7 @@ class FNCombineType(object):
     COMPOSE  = FN_COMBINE_COMPOSE
 
 
-class FNParallelType(object):
+class FNParallelType(IntEnum):
     """
     FN parallel types.
 
@@ -605,7 +605,7 @@ cdef class FN(Object):
         """
         cdef SlepcFNParallelType val = FN_PARALLEL_REDUNDANT
         CHKERR(FNGetParallel(self.fn, &val))
-        return val
+        return self.ParallelType(<int>val)
 
     #
 
@@ -754,7 +754,7 @@ cdef class FN(Object):
         CHKERR(FNCombineGetChildren(self.fn, &comb, &f1.fn, &f2.fn))
         CHKERR(PetscINCREF(f1.obj))
         CHKERR(PetscINCREF(f2.obj))
-        return (comb, f1, f2)
+        return (self.CombineType(<int>comb), f1, f2)
 
     def setPhiIndex(self, k: int) -> None:
         """
