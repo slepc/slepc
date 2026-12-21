@@ -420,6 +420,28 @@ gnu-lint:
     - hostname
     - Get-ComputerInfo -Property OsName, OsVersion
     - echo $env:NUMBER_OF_PROCESSORS
+    # Disable Windows Update to prevent forced reboots on SaaS Windows VMs
+    - |
+      # Block automatic updates via registry policy
+      $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+      if (-not (Test-Path $au)) { New-Item -Path $au -Force | Out-Null }
+      Set-ItemProperty -Path $au -Name NoAutoUpdate -Value 1 -Type DWord
+
+      # Disable and stop UsoSvc before wuauserv (retry up to 30s if starting; -NoWait avoids hanging)
+      $deadline = (Get-Date).AddSeconds(30)
+      do {
+        $settled = $true
+        foreach ($name in 'UsoSvc', 'wuauserv') {
+          $svc = Get-Service -Name $name
+          if ($svc.StartType -ne 'Disabled') { $settled = $false; Set-Service -Name $name -StartupType Disabled -ErrorAction SilentlyContinue }
+          if ($svc.Status -in 'Running', 'StartPending') { $settled = $false; Stop-Service -Name $name -Force -NoWait -ErrorAction SilentlyContinue }
+        }
+        if (-not $settled) { Start-Sleep -Seconds 2 }
+      } while (-not $settled -and (Get-Date) -lt $deadline)
+
+      # Disable UpdateOrchestrator scheduled tasks and print final service state
+      Get-ScheduledTask -TaskPath '\Microsoft\Windows\UpdateOrchestrator\' -ErrorAction SilentlyContinue | Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null
+      Get-Service -Name UsoSvc, wuauserv | Format-Table Name, Status, StartType
   after_script:
     - date
 
